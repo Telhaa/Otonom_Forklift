@@ -1,0 +1,6 @@
+../Core/Src/pid.c:27:6:Pid_Init	8	static
+../Core/Src/pid.c:32:6:Pid_Aktif	24	static
+../Core/Src/pid.c:44:6:Pid_Hedef	16	static
+../Core/Src/pid.c:52:6:Pid_Kazanc	16	static
+../Core/Src/pid.c:61:6:Pid_Tik	32	static
+../Core/Src/pid.c:94:7:Pid_SonCikis	16	static
