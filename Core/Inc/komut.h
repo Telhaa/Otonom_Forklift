@@ -3,12 +3,12 @@
 
 #include <stdint.h>
 
-/* PC/ROS2 <-> STM32 haberlesmesi - CIFT KANAL:
- *   1) USB CDC (micro-USB CN5 -> PC'de /dev/ttyACM*)  [donusturucusuz yol]
- *   2) USART3 (PD8 = TX, PD9 = RX, 115200)            [USB-TTL donusturucuyle]
- * Komutlar iki kanaldan da kabul edilir, telemetri ikisine de basilir.
+/* PC <-> STM32 ASCII test/debug haberlesmesi - SADECE USB CDC (micro-USB
+ * CN5 -> PC'de /dev/ttyACM*).
  *
- * Takim pin plani: UART4 = bilgi ekrani, I2C3 = pusula (dokunulmadi).
+ * USART3 (PD8/PD9) artik Pi5'in binary ros2_control protokolune ayrildi
+ * (bkz. pi_link.c/h) - ASCII komutlar oraya karisirsa Pi'nin COBS/R
+ * cozumu bozulur. Takim pin plani: UART4 = bilgi ekrani, I2C3 = pusula.
  *
  * Komutlar '\n' ile biten ASCII satirlar:
  *   "ILERI\n" / "GERI\n"     -> iki motor sabit duty (PID kapanir)

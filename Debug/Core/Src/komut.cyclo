@@ -1,7 +1,6 @@
-../Core/Src/komut.c:24:5:_write	1
-../Core/Src/komut.c:31:6:Komut_Init	1
-../Core/Src/komut.c:38:6:Komut_BaytAl	5
-../Core/Src/komut.c:55:6:HAL_UART_RxCpltCallback	2
-../Core/Src/komut.c:63:16:sinirla	3
-../Core/Src/komut.c:70:13:Komut_Isle	11
-../Core/Src/komut.c:122:6:Komut_Kontrol	3
+../Core/Src/komut.c:18:5:_write	1
+../Core/Src/komut.c:24:6:Komut_Init	1
+../Core/Src/komut.c:31:6:Komut_BaytAl	5
+../Core/Src/komut.c:47:16:sinirla	3
+../Core/Src/komut.c:54:13:Komut_Isle	7
+../Core/Src/komut.c:99:6:Komut_Kontrol	2

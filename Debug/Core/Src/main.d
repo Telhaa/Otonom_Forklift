@@ -39,7 +39,7 @@ Core/Src/main.o: ../Core/Src/main.c ../Core/Inc/main.h \
  ../Middlewares/ST/STM32_USB_Device_Library/Core/Inc/usbd_def.h \
  ../USB_DEVICE/Target/usbd_conf.h ../Core/Inc/motor.h \
  ../Core/Inc/lcd_i2c.h ../Core/Inc/enkoder.h ../Core/Inc/motor.h \
- ../Core/Inc/pid.h ../Core/Inc/komut.h
+ ../Core/Inc/pid.h ../Core/Inc/komut.h ../Core/Inc/pi_link.h
 ../Core/Inc/main.h:
 ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h:
 ../Core/Inc/stm32f4xx_hal_conf.h:
@@ -86,3 +86,4 @@ Core/Src/main.o: ../Core/Src/main.c ../Core/Inc/main.h \
 ../Core/Inc/motor.h:
 ../Core/Inc/pid.h:
 ../Core/Inc/komut.h:
+../Core/Inc/pi_link.h:

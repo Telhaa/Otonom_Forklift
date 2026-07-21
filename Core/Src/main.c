@@ -28,6 +28,7 @@
 #include "enkoder.h"
 #include "pid.h"
 #include "komut.h"
+#include "pi_link.h"
 #include <string.h>
 /* USER CODE END Includes */
 
@@ -149,17 +150,28 @@ int main(void)
 	lcd_print("MOT Kontrol");
 	HAL_Delay(500);
 
+	Pi_Link_Init();   /* USART3 uzerinden Pi5'in binary ros2_control hatti */
+
 	printf("\r\nCift motor hazir. Komutlar: ILERI/GERI/DUR/SUR <m1> <m2>\r\n");
 	uint32_t son_ekran = HAL_GetTick();
+	uint32_t son_pi_telemetri = HAL_GetTick();
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
 	while (1) {
 
-		Komut_Kontrol(); /* seri komutlar: ILERI/GERI/DUR/SUR */
+		Komut_Kontrol();   /* USB CDC ASCII komutlari: ILERI/GERI/DUR/SUR */
+		Pi_Link_Guncelle(); /* Pi5'ten gelen binary hiz komutlarini isle */
 
-		/* 200 ms'de bir: LCD guncelle + ROS2 icin telemetri satiri bas */
+		/* ~50 Hz (20 ms): Pi5'e geri besleme paketi gonder (ros2_control
+		   update_rate=50 ile eslesir) */
+		if (HAL_GetTick() - son_pi_telemetri >= 20U) {
+			son_pi_telemetri = HAL_GetTick();
+			Pi_Link_TelemetriGonder();
+		}
+
+		/* 200 ms'de bir: LCD guncelle + USB CDC uzerinden okunabilir telemetri */
 		if (HAL_GetTick() - son_ekran >= 200U) {
 			son_ekran = HAL_GetTick();
 			HAL_GPIO_TogglePin(GPIOD, GPIO_PIN_14);

@@ -11,7 +11,7 @@ static const uint32_t kanal_L[MOTOR_SAYISI] = { TIM_CHANNEL_2, TIM_CHANNEL_4 };
    ayni yone donmuyorsa ters donenin carpanini -1 yapin.
    (MOT2'nin surucu kablolamasi ayna oldugu icin -1; boylece
     Motor_Sur(m, +50) = iki motorda da ayni yon = artı RPM okumasi) */
-static const int32_t motor_yon[MOTOR_SAYISI] = { -1, -1 };
+static const int32_t motor_yon[MOTOR_SAYISI] = { +1, -1 };
 
 void Motor_Init(void)
 {
