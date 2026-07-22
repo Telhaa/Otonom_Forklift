@@ -16,7 +16,9 @@
  *   "SUR <m1> <m2>\n"        -> isaretli duty, or. "SUR 50 -50"
  *   "HEDEF <rpm1> <rpm2>\n"  -> hiz modu: PID devreye girer
  *   "PID <kp_x100> <ki_x100>\n" -> kazanc ayari, or. "PID 40 300"
- * Her komuta "OK ..." / "HATA ..." cevabi doner.                          */
+ * Her komuta "OK ..." / "HATA ..." cevabi doner.
+ *
+ *             */
 
 void Komut_Init(void);
 void Komut_BaytAl(uint8_t b);   /* USB CDC alim kancasi:

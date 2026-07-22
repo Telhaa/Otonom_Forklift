@@ -24,11 +24,9 @@
 /* USER CODE BEGIN Includes */
 #include <stdio.h>
 #include "motor.h"
-#include "lcd_i2c.h"
 #include "enkoder.h"
 #include "pid.h"
 #include "komut.h"
-#include "pi_link.h"
 #include <string.h>
 /* USER CODE END Includes */
 
@@ -64,7 +62,6 @@ TIM_HandleTypeDef htim7;
 
 UART_HandleTypeDef huart4;
 UART_HandleTypeDef huart2;
-UART_HandleTypeDef huart3;
 
 /* USER CODE BEGIN PV */
 
@@ -85,7 +82,6 @@ static void MX_UART4_Init(void);
 static void MX_TIM4_Init(void);
 static void MX_TIM7_Init(void);
 static void MX_USART2_UART_Init(void);
-static void MX_USART3_UART_Init(void);
 /* USER CODE BEGIN PFP */
 
 /* USER CODE END PFP */
@@ -136,68 +132,32 @@ int main(void)
   MX_TIM4_Init();
   MX_TIM7_Init();
   MX_USART2_UART_Init();
-  MX_USART3_UART_Init();
   MX_USB_DEVICE_Init();
   /* USER CODE BEGIN 2 */
 
-	Motor_Init(); /* PWM baslar, motorlar DURUR - kontrol seri komutlarla */
+	Motor_Init(); /* PWM baslar, motorlar DURUR - kontrol ASCII komutlarla (USB CDC) */
 	Pid_Init();   /* Enkoder_Init'ten ONCE: TIM7 kesmesi Pid_Tik cagiriyor */
 	Enkoder_Init();
 	Komut_Init();
 
-	lcd_init();
-	lcd_goto(0, 0);
-	lcd_print("MOT Kontrol");
-	HAL_Delay(500);
-
-	Pi_Link_Init();   /* USART3 uzerinden Pi5'in binary ros2_control hatti */
-
-	printf("\r\nCift motor hazir. Komutlar: ILERI/GERI/DUR/SUR <m1> <m2>\r\n");
+	printf("\r\nCift motor hazir. Komutlar: ILERI/GERI/DUR/SUR/HEDEF/PID (USB CDC).\r\n");
 	uint32_t son_ekran = HAL_GetTick();
-	uint32_t son_pi_telemetri = HAL_GetTick();
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
 	while (1) {
 
-		Komut_Kontrol();   /* USB CDC ASCII komutlari: ILERI/GERI/DUR/SUR */
-		Pi_Link_Guncelle(); /* Pi5'ten gelen binary hiz komutlarini isle */
+		Komut_Kontrol();   /* USB CDC ASCII komutlari: ILERI/GERI/DUR/SUR/HEDEF/PID */
 
-		/* ~50 Hz (20 ms): Pi5'e geri besleme paketi gonder (ros2_control
-		   update_rate=50 ile eslesir) */
-		if (HAL_GetTick() - son_pi_telemetri >= 20U) {
-			son_pi_telemetri = HAL_GetTick();
-			Pi_Link_TelemetriGonder();
-		}
-
-		/* 200 ms'de bir: LCD guncelle + USB CDC uzerinden okunabilir telemetri */
+		/* 200 ms'de bir: USB CDC uzerinden okunabilir debug telemetrisi */
 		if (HAL_GetTick() - son_ekran >= 200U) {
 			son_ekran = HAL_GetTick();
 			HAL_GPIO_TogglePin(GPIOD, GPIO_PIN_14);
 
-			char satir[17];
-			int32_t r1  = Enkoder_RPMx100(MOT1);
-			int32_t ra1 = (r1 < 0) ? -r1 : r1;
-			int32_t r2  = Enkoder_RPMx100(MOT2);
-			int32_t ra2 = (r2 < 0) ? -r2 : r2;
+			int32_t r1 = Enkoder_RPMx100(MOT1);
+			int32_t r2 = Enkoder_RPMx100(MOT2);
 
-			snprintf(satir, sizeof(satir), "M1:%c%3ld.%1ld %3ld%c ",
-					(r1 < 0) ? '-' : ' ',
-					(long) (ra1 / 100), (long) ((ra1 / 10) % 10),
-					(long) Enkoder_Aci(MOT1), LCD_DERECE);
-			lcd_goto(0, 0);
-			lcd_print(satir);
-
-			snprintf(satir, sizeof(satir), "M2:%c%3ld.%1ld %3ld%c ",
-					(r2 < 0) ? '-' : ' ',
-					(long) (ra2 / 100), (long) ((ra2 / 10) % 10),
-					(long) Enkoder_Aci(MOT2), LCD_DERECE);
-			lcd_goto(1, 0);
-			lcd_print(satir);
-
-			/* Makine-okur telemetri: VERI <rpm1x100> <rpm2x100> <poz1> <poz2>
-			   ROS2 koprusu bu satirlari ayristirip topic'lere yayinlar */
 			printf("VERI %ld %ld %ld %ld\r\n",
 					(long) r1, (long) r2,
 					(long) Enkoder_Pozisyon(MOT1),
@@ -787,39 +747,6 @@ static void MX_USART2_UART_Init(void)
 }
 
 /**
-  * @brief USART3 Initialization Function
-  * @param None
-  * @retval None
-  */
-static void MX_USART3_UART_Init(void)
-{
-
-  /* USER CODE BEGIN USART3_Init 0 */
-
-  /* USER CODE END USART3_Init 0 */
-
-  /* USER CODE BEGIN USART3_Init 1 */
-
-  /* USER CODE END USART3_Init 1 */
-  huart3.Instance = USART3;
-  huart3.Init.BaudRate = 115200;
-  huart3.Init.WordLength = UART_WORDLENGTH_8B;
-  huart3.Init.StopBits = UART_STOPBITS_1;
-  huart3.Init.Parity = UART_PARITY_NONE;
-  huart3.Init.Mode = UART_MODE_TX_RX;
-  huart3.Init.HwFlowCtl = UART_HWCONTROL_NONE;
-  huart3.Init.OverSampling = UART_OVERSAMPLING_16;
-  if (HAL_UART_Init(&huart3) != HAL_OK)
-  {
-    Error_Handler();
-  }
-  /* USER CODE BEGIN USART3_Init 2 */
-
-  /* USER CODE END USART3_Init 2 */
-
-}
-
-/**
   * @brief GPIO Initialization Function
   * @param None
   * @retval None
@@ -893,6 +820,14 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(IMU_CS_GPIO_Port, &GPIO_InitStruct);
+
+  /*Configure GPIO pins : PD8 PD9 */
+  GPIO_InitStruct.Pin = GPIO_PIN_8|GPIO_PIN_9;
+  GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
+  GPIO_InitStruct.Alternate = GPIO_AF7_USART3;
+  HAL_GPIO_Init(GPIOD, &GPIO_InitStruct);
 
   /*Configure GPIO pins : LD3_Pin LD5_Pin LD6_Pin Audio_RST_Pin */
   GPIO_InitStruct.Pin = LD3_Pin|LD5_Pin|LD6_Pin|Audio_RST_Pin;
