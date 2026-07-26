@@ -79,8 +79,6 @@ void Error_Handler(void);
 #define LIN_H2_GPIO_Port GPIOA
 #define CS_I2C_SPIA3_Pin GPIO_PIN_3
 #define CS_I2C_SPIA3_GPIO_Port GPIOA
-#define I2S3_WS_Pin GPIO_PIN_4
-#define I2S3_WS_GPIO_Port GPIOA
 #define SPI1_SCK_Pin GPIO_PIN_5
 #define SPI1_SCK_GPIO_Port GPIOA
 #define SPI1_MISO_Pin GPIO_PIN_6
@@ -107,14 +105,6 @@ void Error_Handler(void);
 #define IMU_CS_GPIO_Port GPIOB
 #define IMU_MOSI_Pin GPIO_PIN_15
 #define IMU_MOSI_GPIO_Port GPIOB
-#define LD3_Pin GPIO_PIN_13
-#define LD3_GPIO_Port GPIOD
-#define LD5_Pin GPIO_PIN_14
-#define LD5_GPIO_Port GPIOD
-#define LD6_Pin GPIO_PIN_15
-#define LD6_GPIO_Port GPIOD
-#define I2S3_MCK_Pin GPIO_PIN_7
-#define I2S3_MCK_GPIO_Port GPIOC
 #define PUS_DRDY_Pin GPIO_PIN_8
 #define PUS_DRDY_GPIO_Port GPIOC
 #define PUS_SDA_Pin GPIO_PIN_9
@@ -133,16 +123,8 @@ void Error_Handler(void);
 #define SWCLK_GPIO_Port GPIOA
 #define LIN_H1_Pin GPIO_PIN_15
 #define LIN_H1_GPIO_Port GPIOA
-#define I2S3_SCK_Pin GPIO_PIN_10
-#define I2S3_SCK_GPIO_Port GPIOC
 #define EKRAN_RX_Pin GPIO_PIN_11
 #define EKRAN_RX_GPIO_Port GPIOC
-#define I2S3_SD_Pin GPIO_PIN_12
-#define I2S3_SD_GPIO_Port GPIOC
-#define Audio_RST_Pin GPIO_PIN_4
-#define Audio_RST_GPIO_Port GPIOD
-#define OTG_FS_OverCurrent_Pin GPIO_PIN_5
-#define OTG_FS_OverCurrent_GPIO_Port GPIOD
 #define ENCODER1_A_Pin GPIO_PIN_4
 #define ENCODER1_A_GPIO_Port GPIOB
 #define ENCODER1_B_Pin GPIO_PIN_5
@@ -151,8 +133,6 @@ void Error_Handler(void);
 #define MOT2_B_GPIO_Port GPIOB
 #define MOT2_A_Pin GPIO_PIN_7
 #define MOT2_A_GPIO_Port GPIOB
-#define MEMS_INT2_Pin GPIO_PIN_1
-#define MEMS_INT2_GPIO_Port GPIOE
 
 /* USER CODE BEGIN Private defines */
 

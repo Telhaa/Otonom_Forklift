@@ -20,7 +20,7 @@
 /* Isaret duzeltme: Motor_Sur(m, +30) ile donerken RPM eksi cikan motorun
    carpanini -1 yapin (A/B rolleri fiziksel olarak ters demektir) */
 #define ENK1_YON   (+1)
-#define ENK2_YON   (+1)
+#define ENK2_YON   (-1)   /* 26 Tem 2026 acik cevrim testi: SUR +30 -> M2 = -62 RPM okudu */
 
 /* --- PLL ayarlari --- */
 #define PLL_FS_HZ    1000.0f  /* TIM7 kesme frekansi (TIM7 ayariyla ayni olmali!) */

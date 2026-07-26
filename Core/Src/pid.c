@@ -67,7 +67,7 @@ void Pid_Tik(void)
     float olcum = (float)Enkoder_RPMx100((MotorNo)m) / 100.0f;
     float e = hedef[m] - olcum;
 
-    /* on besleme: hedefin yonunde sabit taban duty (stiction telafisi) */
+
     float ff = 0.0f;
     if      (hedef[m] >  0.5f) ff =  TABAN_DUTY;
     else if (hedef[m] < -0.5f) ff = -TABAN_DUTY;
@@ -75,12 +75,12 @@ void Pid_Tik(void)
     float yeni_integral = integral[m] + ki * e * PID_DT;
     float cikis = kp * e + yeni_integral + ff;
 
-    /* anti-windup: cikis doymadiysa integrali guncelle, doyduysa dondur */
+
     if (cikis > DUTY_SINIR)       cikis = DUTY_SINIR;
     else if (cikis < -DUTY_SINIR) cikis = -DUTY_SINIR;
     else                          integral[m] = yeni_integral;
 
-    /* hedef 0 = serbest durus: itmeyi kes, integrali bosalt */
+
     if (hedef[m] == 0.0f) {
       integral[m] = 0.0f;
       cikis = 0.0f;
