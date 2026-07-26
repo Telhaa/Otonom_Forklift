@@ -6,8 +6,8 @@
 
 /* Iki encoder, PLL (Phase-Locked Loop) hiz kestirimi ile.
  *
- * MOT1: TIM3, PC6 = A (CH1), PB5  = B (CH2)
- * MOT2: TIM4, PD12 = CH1,    PB7  = CH2   (A/B caprazsa asagidaki YON duzeltir)
+ * MOT1: TIM3, PB4 = A (CH1), PB5  = B (CH2)
+ * MOT2: TIM4, PB6 = CH1,    PB7  = CH2   (A/B caprazsa asagidaki YON duzeltir)
  * Her iki timer: Encoder Mode TI1 and TI2, Counter Period = 65535, filtre 10
  *
  * CPR = 6000 (100 PPR x 15:1 reduktor x 4; Tem 2026 kalibrasyonu)

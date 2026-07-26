@@ -107,16 +107,12 @@ void Error_Handler(void);
 #define IMU_CS_GPIO_Port GPIOB
 #define IMU_MOSI_Pin GPIO_PIN_15
 #define IMU_MOSI_GPIO_Port GPIOB
-#define MOT2_B_Pin GPIO_PIN_12
-#define MOT2_B_GPIO_Port GPIOD
 #define LD3_Pin GPIO_PIN_13
 #define LD3_GPIO_Port GPIOD
 #define LD5_Pin GPIO_PIN_14
 #define LD5_GPIO_Port GPIOD
 #define LD6_Pin GPIO_PIN_15
 #define LD6_GPIO_Port GPIOD
-#define MOT1_A_Pin GPIO_PIN_6
-#define MOT1_A_GPIO_Port GPIOC
 #define I2S3_MCK_Pin GPIO_PIN_7
 #define I2S3_MCK_GPIO_Port GPIOC
 #define PUS_DRDY_Pin GPIO_PIN_8
@@ -147,14 +143,14 @@ void Error_Handler(void);
 #define Audio_RST_GPIO_Port GPIOD
 #define OTG_FS_OverCurrent_Pin GPIO_PIN_5
 #define OTG_FS_OverCurrent_GPIO_Port GPIOD
-#define MOT1_B_Pin GPIO_PIN_5
-#define MOT1_B_GPIO_Port GPIOB
-#define LCD_SCL_Pin GPIO_PIN_6
-#define LCD_SCL_GPIO_Port GPIOB
+#define ENCODER1_A_Pin GPIO_PIN_4
+#define ENCODER1_A_GPIO_Port GPIOB
+#define ENCODER1_B_Pin GPIO_PIN_5
+#define ENCODER1_B_GPIO_Port GPIOB
+#define MOT2_B_Pin GPIO_PIN_6
+#define MOT2_B_GPIO_Port GPIOB
 #define MOT2_A_Pin GPIO_PIN_7
 #define MOT2_A_GPIO_Port GPIOB
-#define LCD_SDA_Pin GPIO_PIN_9
-#define LCD_SDA_GPIO_Port GPIOB
 #define MEMS_INT2_Pin GPIO_PIN_1
 #define MEMS_INT2_GPIO_Port GPIOE
 
