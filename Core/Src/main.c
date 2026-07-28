@@ -128,12 +128,15 @@ int main(void)
   MX_USB_DEVICE_Init();
   /* USER CODE BEGIN 2 */
 
+	/* Baslatma sirasi onemli: Enkoder_Init TIM7 kesmesini acar ve o kesme
+	   Pid_Tik cagirir -> PID, enkoderden ONCE hazir olmali. */
 	Motor_Init(); /* PWM baslar, motorlar DURUR - kontrol ASCII komutlarla (USB CDC) */
-	Pid_Init();   /* Enkoder_Init'ten ONCE: TIM7 kesmesi Pid_Tik cagiriyor */
+	Pid_Init();
 	Enkoder_Init();
 	Komut_Init();
 
-	printf("\r\nCift motor hazir. Komutlar: ILERI/GERI/DUR/SUR/HEDEF/PID (USB CDC).\r\n");
+	printf("\r\nCift motor hazir. Komutlar (rad/s x100): "
+	       "HIZ <w1> <w2> / DUR / PID <kp> <ki>. Detay: komut.h\r\n");
 	uint32_t son_ekran = HAL_GetTick();
   /* USER CODE END 2 */
 
@@ -141,20 +144,14 @@ int main(void)
   /* USER CODE BEGIN WHILE */
 	while (1) {
 
-		Komut_Kontrol();   /* USB CDC ASCII komutlari: ILERI/GERI/DUR/SUR/HEDEF/PID */
+		Komut_Kontrol();   /* USB CDC ASCII komutlari: HIZ / DUR / PID */
 
-		/* 200 ms'de bir: USB CDC uzerinden okunabilir debug telemetrisi */
+		/* 200 ms'de bir: ham kumulatif enkoder tigi telemetrisi (VERI) */
 		if (HAL_GetTick() - son_ekran >= 200U) {
 			son_ekran = HAL_GetTick();
 			HAL_GPIO_TogglePin(GPIOD, GPIO_PIN_14);
 
-			int32_t r1 = Enkoder_RPMx100(MOT1);
-			int32_t r2 = Enkoder_RPMx100(MOT2);
-
-			printf("VERI %ld %ld %ld %ld\r\n",
-					(long) r1, (long) r2,
-					(long) Enkoder_Pozisyon(MOT1),
-					(long) Enkoder_Pozisyon(MOT2));
+			Komut_Telemetri();
 		}
 
     /* USER CODE END WHILE */
@@ -703,6 +700,9 @@ static void MX_GPIO_Init(void)
   /*Configure GPIO pin Output Level */
   HAL_GPIO_WritePin(IMU_CS_GPIO_Port, IMU_CS_Pin, GPIO_PIN_RESET);
 
+  /*Configure GPIO pin Output Level */
+  HAL_GPIO_WritePin(GPIOD, GPIO_PIN_14, GPIO_PIN_RESET);
+
   /*Configure GPIO pin : CS_I2C_SPI_Pin */
   GPIO_InitStruct.Pin = CS_I2C_SPI_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
@@ -742,6 +742,13 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(IMU_CS_GPIO_Port, &GPIO_InitStruct);
+
+  /*Configure GPIO pin : PD14 */
+  GPIO_InitStruct.Pin = GPIO_PIN_14;
+  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+  HAL_GPIO_Init(GPIOD, &GPIO_InitStruct);
 
   /*Configure GPIO pin : PUS_DRDY_Pin */
   GPIO_InitStruct.Pin = PUS_DRDY_Pin;

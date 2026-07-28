@@ -1,5 +1,6 @@
 Core/Src/komut.o: ../Core/Src/komut.c ../Core/Inc/komut.h \
  ../Core/Inc/motor.h ../Core/Inc/pid.h ../Core/Inc/motor.h \
+ ../Core/Inc/enkoder.h \
  ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h \
  ../Core/Inc/stm32f4xx_hal_conf.h \
  ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_rcc.h \
@@ -46,6 +47,7 @@ Core/Src/komut.o: ../Core/Src/komut.c ../Core/Inc/komut.h \
 ../Core/Inc/motor.h:
 ../Core/Inc/pid.h:
 ../Core/Inc/motor.h:
+../Core/Inc/enkoder.h:
 ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h:
 ../Core/Inc/stm32f4xx_hal_conf.h:
 ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_rcc.h:

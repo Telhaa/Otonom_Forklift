@@ -10,7 +10,9 @@ typedef struct {
   TIM_HandleTypeDef *htim;
   int32_t            yon;        /* +1 / -1 isaret duzeltme            */
   uint16_t           enc_prev;
-  volatile int32_t   pos_total;  /* toplam pozisyon (sayim)            */
+  volatile int32_t   pos_total;  /* PLL ic pozisyonu (rebase EDILIR)   */
+  volatile int32_t   pos_ham;    /* acilistan beri ham kumulatif tik -
+                                    HIC kirpilmaz, ROS'a bu gider      */
   volatile float     theta;      /* PLL tahmini pozisyon (sayim)       */
   volatile float     omega;      /* PLL tahmini hiz (sayim/s)          */
 } EnkoderDurum;
@@ -35,6 +37,7 @@ void Enkoder_Init(void)
   for (int i = 0; i < (int)MOTOR_SAYISI; i++) {
     enk[i].enc_prev  = 0;
     enk[i].pos_total = 0;
+    enk[i].pos_ham   = 0;
     enk[i].theta     = 0.0f;
     enk[i].omega     = 0.0f;
     HAL_TIM_Encoder_Start(enk[i].htim, TIM_CHANNEL_ALL);
@@ -45,8 +48,16 @@ void Enkoder_Init(void)
 }
 
 /* ==================== PLL cekirdegi: TIM7 kesmesi, 1 kHz ====================
- * Her iki encoder icin: pozisyon farki okunur, PLL tahmini pozisyonunu
- * gercege kilitler; kilitliyken omega = suzulmus gercek hiz (sayim/s).     */
+ * Neden PLL? Hizi "pozisyon farki / dt" ile dogrudan hesaplamak 1 kHz'de cok
+ * gurultulu olur (her tikte +-1 sayim oynamasi = +-1000 sayim/s sicrama).
+ * PLL bunun yerine kendi icinde bir pozisyon tahmini (theta) ve hiz tahmini
+ * (omega) tutar; her tikte tahminini gercek sayacla karsilastirir ve farka
+ * gore ikisini de yumusakca duzeltir. Kilitlendiginde omega, gecikmesi az
+ * ve suzulmus gercek hizdir (sayim/s). Bant genisligi: PLL_BW_HZ.
+ *
+ * Dongu: hata = gercek_pozisyon - theta
+ *        omega += Ki * hata * dt        (hiz tahminini duzelt)
+ *        theta += (omega + Kp*hata)*dt  (pozisyon tahminini ilerlet)          */
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 {
   if (htim->Instance == TIM7)
@@ -61,11 +72,14 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
       int16_t  d   = (int16_t)(now - e->enc_prev);   /* sarma-guvenli */
       e->enc_prev = now;
       e->pos_total += (int32_t)d * e->yon;
+      e->pos_ham   += (int32_t)d * e->yon;
 
       float hata = (float)e->pos_total - e->theta;
       e->omega += pll_ki * hata * dt;
       e->theta += (e->omega + pll_kp * hata) * dt;
 
+      /* Rebase SADECE PLL'in ic kopyasina uygulanir (float hassasiyeti icin);
+         pos_ham dokunulmadan buyur ki ROS kesintisiz kumulatif tik gorsun. */
       if (e->pos_total >  pos_rebase) { e->pos_total -= pos_rebase; e->theta -= (float)pos_rebase; }
       if (e->pos_total < -pos_rebase) { e->pos_total += pos_rebase; e->theta += (float)pos_rebase; }
     }
@@ -74,16 +88,11 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
   }
 }
 
-int32_t Enkoder_RPMx100(MotorNo m)
+float Enkoder_RadS(MotorNo m)
 {
-  if (m >= MOTOR_SAYISI) return 0;
-  /* rpm = omega(sayim/s) * 60 / CPR ; x100 icin carpan 6000 */
-  return (int32_t)(enk[m].omega * 6000.0f / (float)ENCODER_CPR);
-}
-
-int32_t Enkoder_RPM(MotorNo m)
-{
-  return Enkoder_RPMx100(m) / 100;
+  if (m >= MOTOR_SAYISI) return 0.0f;
+  /* rad/s = omega(sayim/s) * 2*pi / CPR ; CPR reduktoru icerdigi icin teker mili hizi */
+  return enk[m].omega * 6.28318531f / (float)ENCODER_CPR;
 }
 
 int32_t Enkoder_Aci(MotorNo m)
@@ -97,5 +106,5 @@ int32_t Enkoder_Aci(MotorNo m)
 int32_t Enkoder_Pozisyon(MotorNo m)
 {
   if (m >= MOTOR_SAYISI) return 0;
-  return enk[m].pos_total;
+  return enk[m].pos_ham;
 }

@@ -1,6 +1,5 @@
-../Core/Src/enkoder.c:22:6:Enkoder_Init	16	static
-../Core/Src/enkoder.c:50:6:HAL_TIM_PeriodElapsedCallback	40	static
-../Core/Src/enkoder.c:77:9:Enkoder_RPMx100	16	static
-../Core/Src/enkoder.c:84:9:Enkoder_RPM	16	static
-../Core/Src/enkoder.c:89:9:Enkoder_Aci	24	static
-../Core/Src/enkoder.c:97:9:Enkoder_Pozisyon	16	static
+../Core/Src/enkoder.c:24:6:Enkoder_Init	16	static
+../Core/Src/enkoder.c:61:6:HAL_TIM_PeriodElapsedCallback	40	static
+../Core/Src/enkoder.c:91:7:Enkoder_RadS	16	static
+../Core/Src/enkoder.c:98:9:Enkoder_Aci	24	static
+../Core/Src/enkoder.c:106:9:Enkoder_Pozisyon	16	static

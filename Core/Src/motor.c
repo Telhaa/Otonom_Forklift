@@ -10,7 +10,7 @@ static const uint32_t kanal_L[MOTOR_SAYISI] = { TIM_CHANNEL_2, TIM_CHANNEL_4 };
 /* Montaj/kablolama yonu duzeltme: ayni komutta iki motor FIZIKSEL olarak
    ayni yone donmuyorsa ters donenin carpanini -1 yapin.
    (MOT2'nin surucu kablolamasi ayna oldugu icin -1; boylece
-    Motor_Sur(m, +50) = iki motorda da ayni yon = artı RPM okumasi) */
+    Motor_Sur(m, +50) = iki motorda da ayni yon = arti hiz okumasi) */
 static const int32_t motor_yon[MOTOR_SAYISI] = { +1, -1 };
 
 void Motor_Init(void)

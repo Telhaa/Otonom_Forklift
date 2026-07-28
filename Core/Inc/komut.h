@@ -3,26 +3,27 @@
 
 #include <stdint.h>
 
-/* PC <-> STM32 ASCII test/debug haberlesmesi - SADECE USB CDC (micro-USB
+/* PC <-> STM32 ASCII haberlesmesi - SADECE USB CDC (micro-USB
  * CN5 -> PC'de /dev/ttyACM*).
  *
- * USART3 (PD8/PD9) artik Pi5'in binary ros2_control protokolune ayrildi
- * (bkz. pi_link.c/h) - ASCII komutlar oraya karisirsa Pi'nin COBS/R
- * cozumu bozulur. Takim pin plani: UART4 = bilgi ekrani, I2C3 = pusula.
- *
- * Komutlar '\n' ile biten ASCII satirlar:
- *   "ILERI\n" / "GERI\n"     -> iki motor sabit duty (PID kapanir)
- *   "DUR\n"                  -> hepsi durur (PID kapanir)
- *   "SUR <m1> <m2>\n"        -> isaretli duty, or. "SUR 50 -50"
- *   "HEDEF <rpm1> <rpm2>\n"  -> hiz modu: PID devreye girer
- *   "PID <kp_x100> <ki_x100>\n" -> kazanc ayari, or. "PID 40 300"
+ * Komutlar '\n' ile biten ASCII satirlar (hiz rad/s x100 tam sayi):
+ *   "HIZ <w1_x100> <w2_x100>\n" -> hiz modu, rad/s x100
+ *                                  (or. "HIZ 628 628" = 6.28 rad/s ~ 60 RPM)
+ *   "DUR\n"            -> acil durus (PID kapanir, motorlar durur)
+ *   "PID <kp_x100> <ki_x100>\n" -> kazanc ayari, or. "PID 477 2196"
  * Her komuta "OK ..." / "HATA ..." cevabi doner.
  *
+ * Telemetri (ana dongu, 200 ms'de bir):
+ *   "VERI <tik1> <tik2>" -> acilistan beri ham kumulatif enkoder tigi
+ *     (int32, isaretli, hic sifirlanmaz/kirpilmaz; 6000 tik = 1 teker turu).
+ *     Hiz/aci firmware'de HESAPLANMAZ - ROS tarafi tik farkindan turetir.
+ *     Tasma: +-2^31 tik ~ +-357 bin tur; pratikte sorun degil.
  *             */
 
 void Komut_Init(void);
 void Komut_BaytAl(uint8_t b);   /* USB CDC alim kancasi:
                                    usbd_cdc_if.c -> CDC_Receive_FS icinden */
 void Komut_Kontrol(void);       /* ana donguden surekli cagrilir */
+void Komut_Telemetri(void);     /* VERI satirini basar (hiz mm/s, yol mm) */
 
 #endif /* KOMUT_H */

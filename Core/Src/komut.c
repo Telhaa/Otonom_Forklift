@@ -1,20 +1,22 @@
 #include "komut.h"
 #include "motor.h"
 #include "pid.h"
+#include "enkoder.h"
 #include "stm32f4xx_hal.h"
 #include "usbd_cdc_if.h"
 #include <stdio.h>
 #include <string.h>
 
+/* USB CDC ASCII komut katmani: satirlari ayristirir (HIZ/DUR/PID), PID
+   hedefini kurar, VERI telemetrisini basar. Protokolun tamami komut.h'ta. */
+
 #define KOMUT_BUF_BOYU       24U
-#define KOMUT_VARSAYILAN     80    /* ILERI/GERI duty yuzdesi */
 
 static char     komut_buf[KOMUT_BUF_BOYU];
 static uint8_t  komut_idx = 0;
 static volatile uint8_t komut_hazir = 0;
 
-/* printf ciktisini USB CDC'ye yonlendir (usdb-ttl donusturucu YOK,
-   USART3 artik pi_link.c'nin binary hatti - buraya dokunulmaz) */
+/* printf ciktisini USB CDC'ye yonlendir */
 int _write(int file, char *ptr, int len)
 {
   CDC_Transmit_FS((uint8_t *)ptr, (uint16_t)len);
@@ -44,56 +46,38 @@ void Komut_BaytAl(uint8_t b)
   }
 }
 
-static int32_t sinirla(int32_t d)
-{
-  if (d >  100) return  100;
-  if (d < -100) return -100;
-  return d;
-}
-
 static void Komut_Isle(void)
 {
   int a, b;
 
-  if (strcmp(komut_buf, "ILERI") == 0) {
-    Pid_Aktif(0);                          /* duty modu: PID uyusun */
-    Motor_Sur(MOT1, +KOMUT_VARSAYILAN);
-    Motor_Sur(MOT2, +KOMUT_VARSAYILAN);
-    printf("OK ILERI\r\n");
+  if (sscanf(komut_buf, "HIZ %d %d", &a, &b) == 2) {
+    Pid_Aktif(1);                          /* hiz modu: duty'yi PID bulur */
+    /* degerler rad/s x100 gelir: "HIZ 628 628" = 6.28 rad/s (~60 RPM) */
+    Pid_Hedef(MOT1, (float)a / 100.0f);
+    Pid_Hedef(MOT2, (float)b / 100.0f);
+    printf("OK HIZ %d %d\r\n", a, b);
   }
-  else if (strcmp(komut_buf, "GERI") == 0) {
-    Pid_Aktif(0);
-    Motor_Sur(MOT1, -KOMUT_VARSAYILAN);
-    Motor_Sur(MOT2, -KOMUT_VARSAYILAN);
-    printf("OK GERI\r\n");
-  }
-  else if (strcmp(komut_buf, "DUR") == 0) {
+  else if (strcmp(komut_buf, "DUR") == 0) { /* acil durus */
     Pid_Aktif(0);
     Motor_HepsiDur();
     printf("OK DUR\r\n");
   }
-  else if (sscanf(komut_buf, "SUR %d %d", &a, &b) == 2) {
-    Pid_Aktif(0);                          /* duty modu: PID uyusun */
-    a = sinirla(a);
-    b = sinirla(b);
-    Motor_Sur(MOT1, (int8_t)a);
-    Motor_Sur(MOT2, (int8_t)b);
-    printf("OK SUR %d %d\r\n", a, b);
-  }
-  else if (sscanf(komut_buf, "HEDEF %d %d", &a, &b) == 2) {
-    Pid_Aktif(1);                          /* hiz modu: duty'yi PID bulur */
-    Pid_Hedef(MOT1, (float)a);
-    Pid_Hedef(MOT2, (float)b);
-    printf("OK HEDEF %d %d\r\n", a, b);
-  }
   else if (sscanf(komut_buf, "PID %d %d", &a, &b) == 2) {
-    /* kazanclar 100 katiyla gelir: "PID 40 300" -> kp=0.40, ki=3.00 */
+    /* kazanclar 100 katiyla gelir: "PID 477 2196" -> kp=4.77, ki=21.96 */
     Pid_Kazanc((float)a / 100.0f, (float)b / 100.0f);
     printf("OK PID kp=%d.%02d ki=%d.%02d\r\n", a / 100, a % 100, b / 100, b % 100);
   }
   else {
     printf("HATA bilinmeyen komut: %s\r\n", komut_buf);
   }
+}
+
+/* Ana dongu 200 ms'de bir cagirir: acilistan beri ham kumulatif enkoder tigi.
+   Hiz/aci HESAPLANMAZ - ROS tarafi tik farkindan kendi turetir (CPR=6000). */
+void Komut_Telemetri(void)
+{
+  printf("VERI %ld %ld\r\n",
+         (long)Enkoder_Pozisyon(MOT1), (long)Enkoder_Pozisyon(MOT2));
 }
 
 void Komut_Kontrol(void)
