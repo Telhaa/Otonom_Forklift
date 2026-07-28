@@ -103,7 +103,7 @@ int32_t Enkoder_Aci(MotorNo m)
   return (((pos % cpr) + cpr) % cpr) * 360 / cpr;
 }
 
-int32_t Enkoder_Pozisyon(MotorNo m)
+int32_t Enkoder_Tik(MotorNo m)
 {
   if (m >= MOTOR_SAYISI) return 0;
   return enk[m].pos_ham;

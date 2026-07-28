@@ -77,7 +77,7 @@ static void Komut_Isle(void)
 void Komut_Telemetri(void)
 {
   printf("VERI %ld %ld\r\n",
-         (long)Enkoder_Pozisyon(MOT1), (long)Enkoder_Pozisyon(MOT2));
+         (long)Enkoder_Tik(MOT1), (long)Enkoder_Tik(MOT2));
 }
 
 void Komut_Kontrol(void)

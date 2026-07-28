@@ -2,4 +2,4 @@
 ../Core/Src/enkoder.c:61:6:HAL_TIM_PeriodElapsedCallback	40	static
 ../Core/Src/enkoder.c:91:7:Enkoder_RadS	16	static
 ../Core/Src/enkoder.c:98:9:Enkoder_Aci	24	static
-../Core/Src/enkoder.c:106:9:Enkoder_Pozisyon	16	static
+../Core/Src/enkoder.c:106:9:Enkoder_Tik	16	static

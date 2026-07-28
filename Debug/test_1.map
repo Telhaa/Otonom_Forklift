@@ -5787,9 +5787,9 @@ LOAD /opt/st/stm32cubeide_2.2.0/plugins/com.st.stm32cube.ide.mcu.externaltools.g
  .text.Enkoder_RadS
                 0x08000874       0x5c ./Core/Src/enkoder.o
                 0x08000874                Enkoder_RadS
- .text.Enkoder_Pozisyon
+ .text.Enkoder_Tik
                 0x080008d0       0x38 ./Core/Src/enkoder.o
-                0x080008d0                Enkoder_Pozisyon
+                0x080008d0                Enkoder_Tik
  .text._write   0x08000908       0x22 ./Core/Src/komut.o
                 0x08000908                _write
  .text.Komut_Init
@@ -7602,39 +7602,39 @@ LOAD /opt/st/stm32cubeide_2.2.0/plugins/com.st.stm32cube.ide.mcu.externaltools.g
  .debug_line    0x0001da99      0xa9c ./USB_DEVICE/App/usbd_desc.o
  .debug_line    0x0001e535      0xdda ./USB_DEVICE/Target/usbd_conf.o
 
-.debug_str      0x00000000    0xd5ce7
- .debug_str     0x00000000    0xd5ce7 ./Core/Src/enkoder.o
-                              0xc8731 (size before relaxing)
- .debug_str     0x000d5ce7    0xccf21 ./Core/Src/komut.o
- .debug_str     0x000d5ce7    0xcddb1 ./Core/Src/main.o
- .debug_str     0x000d5ce7    0xc8628 ./Core/Src/motor.o
- .debug_str     0x000d5ce7     0x3f1f ./Core/Src/pid.o
- .debug_str     0x000d5ce7    0xc9a82 ./Core/Src/stm32f4xx_hal_msp.o
- .debug_str     0x000d5ce7    0xc911e ./Core/Src/stm32f4xx_it.o
- .debug_str     0x000d5ce7     0x9952 ./Core/Src/syscalls.o
- .debug_str     0x000d5ce7     0x76fc ./Core/Src/sysmem.o
- .debug_str     0x000d5ce7    0xc81e3 ./Core/Src/system_stm32f4xx.o
- .debug_str     0x000d5ce7       0x74 ./Core/Startup/startup_stm32f407vgtx.o
- .debug_str     0x000d5ce7    0xc8d67 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal.o
- .debug_str     0x000d5ce7    0xc8ae3 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_cortex.o
- .debug_str     0x000d5ce7    0xc835e ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_gpio.o
- .debug_str     0x000d5ce7    0xc9201 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_i2c.o
- .debug_str     0x000d5ce7    0xc8cc1 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_pcd.o
- .debug_str     0x000d5ce7    0xc85b1 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_pcd_ex.o
- .debug_str     0x000d5ce7    0xc8617 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_rcc.o
- .debug_str     0x000d5ce7    0xc8aa1 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_spi.o
- .debug_str     0x000d5ce7    0xc956d ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_tim.o
- .debug_str     0x000d5ce7    0xc8d79 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_tim_ex.o
- .debug_str     0x000d5ce7    0xc8bf8 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_uart.o
- .debug_str     0x000d5ce7    0xc8b9c ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_ll_usb.o
- .debug_str     0x000d5ce7    0xcd915 ./Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Src/usbd_cdc.o
- .debug_str     0x000d5ce7    0xcd275 ./Middlewares/ST/STM32_USB_Device_Library/Core/Src/usbd_core.o
- .debug_str     0x000d5ce7    0xcd0a0 ./Middlewares/ST/STM32_USB_Device_Library/Core/Src/usbd_ctlreq.o
- .debug_str     0x000d5ce7    0xccf75 ./Middlewares/ST/STM32_USB_Device_Library/Core/Src/usbd_ioreq.o
- .debug_str     0x000d5ce7    0xcd328 ./USB_DEVICE/App/usb_device.o
- .debug_str     0x000d5ce7    0xcd37e ./USB_DEVICE/App/usbd_cdc_if.o
- .debug_str     0x000d5ce7    0xcce6d ./USB_DEVICE/App/usbd_desc.o
- .debug_str     0x000d5ce7    0xce16a ./USB_DEVICE/Target/usbd_conf.o
+.debug_str      0x00000000    0xd5ce2
+ .debug_str     0x00000000    0xd5ce2 ./Core/Src/enkoder.o
+                              0xc872c (size before relaxing)
+ .debug_str     0x000d5ce2    0xccf1c ./Core/Src/komut.o
+ .debug_str     0x000d5ce2    0xcddb1 ./Core/Src/main.o
+ .debug_str     0x000d5ce2    0xc8628 ./Core/Src/motor.o
+ .debug_str     0x000d5ce2     0x3f1f ./Core/Src/pid.o
+ .debug_str     0x000d5ce2    0xc9a82 ./Core/Src/stm32f4xx_hal_msp.o
+ .debug_str     0x000d5ce2    0xc911e ./Core/Src/stm32f4xx_it.o
+ .debug_str     0x000d5ce2     0x9952 ./Core/Src/syscalls.o
+ .debug_str     0x000d5ce2     0x76fc ./Core/Src/sysmem.o
+ .debug_str     0x000d5ce2    0xc81e3 ./Core/Src/system_stm32f4xx.o
+ .debug_str     0x000d5ce2       0x74 ./Core/Startup/startup_stm32f407vgtx.o
+ .debug_str     0x000d5ce2    0xc8d67 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal.o
+ .debug_str     0x000d5ce2    0xc8ae3 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_cortex.o
+ .debug_str     0x000d5ce2    0xc835e ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_gpio.o
+ .debug_str     0x000d5ce2    0xc9201 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_i2c.o
+ .debug_str     0x000d5ce2    0xc8cc1 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_pcd.o
+ .debug_str     0x000d5ce2    0xc85b1 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_pcd_ex.o
+ .debug_str     0x000d5ce2    0xc8617 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_rcc.o
+ .debug_str     0x000d5ce2    0xc8aa1 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_spi.o
+ .debug_str     0x000d5ce2    0xc956d ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_tim.o
+ .debug_str     0x000d5ce2    0xc8d79 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_tim_ex.o
+ .debug_str     0x000d5ce2    0xc8bf8 ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_uart.o
+ .debug_str     0x000d5ce2    0xc8b9c ./Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_ll_usb.o
+ .debug_str     0x000d5ce2    0xcd915 ./Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Src/usbd_cdc.o
+ .debug_str     0x000d5ce2    0xcd275 ./Middlewares/ST/STM32_USB_Device_Library/Core/Src/usbd_core.o
+ .debug_str     0x000d5ce2    0xcd0a0 ./Middlewares/ST/STM32_USB_Device_Library/Core/Src/usbd_ctlreq.o
+ .debug_str     0x000d5ce2    0xccf75 ./Middlewares/ST/STM32_USB_Device_Library/Core/Src/usbd_ioreq.o
+ .debug_str     0x000d5ce2    0xcd328 ./USB_DEVICE/App/usb_device.o
+ .debug_str     0x000d5ce2    0xcd37e ./USB_DEVICE/App/usbd_cdc_if.o
+ .debug_str     0x000d5ce2    0xcce6d ./USB_DEVICE/App/usbd_desc.o
+ .debug_str     0x000d5ce2    0xce16a ./USB_DEVICE/Target/usbd_conf.o
 
 .comment        0x00000000       0x43
  .comment       0x00000000       0x43 ./Core/Src/enkoder.o

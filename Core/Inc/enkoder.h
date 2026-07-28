@@ -20,7 +20,7 @@
 /* Isaret duzeltme: Motor_Sur(m, +30) ile donerken hizi eksi cikan motorun
    carpanini -1 yapin (A/B rolleri fiziksel olarak ters demektir) */
 #define ENK1_YON   (+1)
-#define ENK2_YON   (-1)   /* 26 Tem 2026 acik cevrim testi: SUR +30 -> M2 hizi eksi okudu */
+#define ENK2_YON   (-1)
 
 /* --- PLL ayarlari --- */
 #define PLL_FS_HZ    1000.0f  /* TIM7 kesme frekansi (TIM7 ayariyla ayni olmali!) */
@@ -30,7 +30,7 @@
 void    Enkoder_Init(void);
 float   Enkoder_RadS(MotorNo m);       /* teker hizi (rad/s); eksi = geri */
 int32_t Enkoder_Aci(MotorNo m);        /* 0-359 derece                    */
-int32_t Enkoder_Pozisyon(MotorNo m);   /* acilistan beri ham kumulatif tik
+int32_t Enkoder_Tik(MotorNo m);        /* acilistan beri ham kumulatif tik
                                           (isaretli, hic kirpilmaz)       */
 
 #endif /* ENKODER_H */

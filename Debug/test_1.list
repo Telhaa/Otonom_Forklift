@@ -41,13 +41,13 @@ Idx Name          Size      VMA       LMA       File off  Algn
                   CONTENTS, READONLY, DEBUGGING, OCTETS
  18 .debug_line   0001f30f  00000000  00000000  00057dea  2**0
                   CONTENTS, READONLY, DEBUGGING, OCTETS
- 19 .debug_str    000d5ce7  00000000  00000000  000770f9  2**0
+ 19 .debug_str    000d5ce2  00000000  00000000  000770f9  2**0
                   CONTENTS, READONLY, DEBUGGING, OCTETS
- 20 .comment      00000043  00000000  00000000  0014cde0  2**0
+ 20 .comment      00000043  00000000  00000000  0014cddb  2**0
                   CONTENTS, READONLY
- 21 .debug_frame  00007280  00000000  00000000  0014ce24  2**2
+ 21 .debug_frame  00007280  00000000  00000000  0014ce20  2**2
                   CONTENTS, READONLY, DEBUGGING, OCTETS
- 22 .debug_line_str 00000058  00000000  00000000  001540a4  2**0
+ 22 .debug_line_str 00000058  00000000  00000000  001540a0  2**0
                   CONTENTS, READONLY, DEBUGGING, OCTETS
 
 Disassembly of section .text:
@@ -835,12 +835,12 @@ float Enkoder_RadS(MotorNo m)
  80008c8:	40c90fdb 	.word	0x40c90fdb
  80008cc:	45bb8000 	.word	0x45bb8000
 
-080008d0 <Enkoder_Pozisyon>:
+080008d0 <Enkoder_Tik>:
   int32_t cpr = (int32_t)ENCODER_CPR;
   return (((pos % cpr) + cpr) % cpr) * 360 / cpr;
 }
 
-int32_t Enkoder_Pozisyon(MotorNo m)
+int32_t Enkoder_Tik(MotorNo m)
 {
  80008d0:	b480      	push	{r7}
  80008d2:	b083      	sub	sp, #12
@@ -850,12 +850,12 @@ int32_t Enkoder_Pozisyon(MotorNo m)
   if (m >= MOTOR_SAYISI) return 0;
  80008da:	79fb      	ldrb	r3, [r7, #7]
  80008dc:	2b01      	cmp	r3, #1
- 80008de:	d901      	bls.n	80008e4 <Enkoder_Pozisyon+0x14>
+ 80008de:	d901      	bls.n	80008e4 <Enkoder_Tik+0x14>
  80008e0:	2300      	movs	r3, #0
- 80008e2:	e008      	b.n	80008f6 <Enkoder_Pozisyon+0x26>
+ 80008e2:	e008      	b.n	80008f6 <Enkoder_Tik+0x26>
   return enk[m].pos_ham;
  80008e4:	79fa      	ldrb	r2, [r7, #7]
- 80008e6:	4907      	ldr	r1, [pc, #28]	@ (8000904 <Enkoder_Pozisyon+0x34>)
+ 80008e6:	4907      	ldr	r1, [pc, #28]	@ (8000904 <Enkoder_Tik+0x34>)
  80008e8:	4613      	mov	r3, r2
  80008ea:	00db      	lsls	r3, r3, #3
  80008ec:	1a9b      	subs	r3, r3, r2
@@ -1155,12 +1155,12 @@ void Komut_Telemetri(void)
  8000b0c:	b598      	push	{r3, r4, r7, lr}
  8000b0e:	af00      	add	r7, sp, #0
   printf("VERI %ld %ld\r\n",
-         (long)Enkoder_Pozisyon(MOT1), (long)Enkoder_Pozisyon(MOT2));
+         (long)Enkoder_Tik(MOT1), (long)Enkoder_Tik(MOT2));
  8000b10:	2000      	movs	r0, #0
- 8000b12:	f7ff fedd 	bl	80008d0 <Enkoder_Pozisyon>
+ 8000b12:	f7ff fedd 	bl	80008d0 <Enkoder_Tik>
  8000b16:	4604      	mov	r4, r0
  8000b18:	2001      	movs	r0, #1
- 8000b1a:	f7ff fed9 	bl	80008d0 <Enkoder_Pozisyon>
+ 8000b1a:	f7ff fed9 	bl	80008d0 <Enkoder_Tik>
  8000b1e:	4603      	mov	r3, r0
   printf("VERI %ld %ld\r\n",
  8000b20:	461a      	mov	r2, r3
