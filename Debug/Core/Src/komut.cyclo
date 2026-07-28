@@ -1,6 +1,0 @@
-../Core/Src/komut.c:18:5:_write	1
-../Core/Src/komut.c:24:6:Komut_Init	1
-../Core/Src/komut.c:31:6:Komut_BaytAl	5
-../Core/Src/komut.c:47:16:sinirla	3
-../Core/Src/komut.c:54:13:Komut_Isle	7
-../Core/Src/komut.c:100:6:Komut_Kontrol	2

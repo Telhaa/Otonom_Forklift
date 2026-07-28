@@ -85,7 +85,7 @@ void send_data_frame(tof_ctx_t *sensors) {
 
 	for (int i = 0; i < MOTOR_SAYISI; i++) {
 		frame.motor_packet[i].motor_id = motor_ids[i];
-		frame.motor_packet[i].ticks = Enkoder_RPMx100(motor_ids[i]);
+		frame.motor_packet[i].ticks = Enkoder_Tik(motor_ids[i]);
 	}
 
 	frame.checksum = HAL_CRC_Calculate(&CRC_PORT, (uint32_t*) &frame,

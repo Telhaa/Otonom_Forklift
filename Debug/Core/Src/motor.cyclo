@@ -1,5 +1,0 @@
-../Core/Src/motor.c:16:6:Motor_Init	1
-../Core/Src/motor.c:28:6:Motor_SurF	18
-../Core/Src/motor.c:51:6:Motor_Sur	1
-../Core/Src/motor.c:56:6:Motor_Dur	1
-../Core/Src/motor.c:61:6:Motor_HepsiDur	1
