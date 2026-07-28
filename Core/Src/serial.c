@@ -1,0 +1,136 @@
+#include "serial.h"
+#include "cobsr.h"
+
+#include "helpers.h"
+#include "motor.h"
+#include "tof_types.h"
+#include "enkoder.h"
+#include "pid.h"
+
+extern UART_HandleTypeDef VL53L1X_UART_PORT;
+extern CRC_HandleTypeDef CRC_PORT;
+
+#define UART_TX_BUF_SIZE 256
+#define RX_FRAME_MAX     256
+
+static uint8_t frame_buf[RX_FRAME_MAX];
+static uint16_t frame_len = 0;
+static uint8_t rx_byte;      // single-byte landing zone for HAL_UART_Receive_IT
+
+static volatile bool uart_ready = true;
+static uint8_t tx_buf[UART_TX_BUF_SIZE];
+
+static tof_ctx_t *sensors_ = NULL;
+static int sensor_count_ = 0;
+
+static const uint8_t motor_ids[MOTOR_SAYISI] = { MOT1, MOT2 };
+
+static void serial_parse_frame(uint8_t *encoded, uint16_t encoded_len) {
+	uint8_t decoded[sizeof(rx_frame_t) + 1];
+	cobsr_decode_result res = cobsr_decode(decoded, sizeof(decoded), encoded,
+			encoded_len);
+
+	if (res.out_len != sizeof(rx_frame_t)) {
+		return;                                // reject malformed/partial frame
+	}
+
+	rx_frame_t frame;
+	memcpy(&frame, decoded, sizeof(frame));
+
+	uint32_t expected_checksum = HAL_CRC_Calculate(&CRC_PORT,
+			(uint32_t *)&frame,
+			(sizeof(frame) - sizeof(frame.checksum)) / sizeof(uint32_t));
+
+	if (frame.checksum != expected_checksum) {
+		return;                                // corrupted frame, drop it
+	}
+
+	if (sensors_ != NULL) {
+		for (int i = 0; i < sensor_count_; i++) {
+			if (sensors_[i].settings.sensor_id
+					== frame.tof_settings.sensor_id) {
+				sensors_[i].settings = frame.tof_settings;
+				sensors_[i].pending_settings = true;
+			}
+		}
+	}
+
+	Pid_Kazanc(frame.pid_settings.kp, frame.pid_settings.ki);
+
+	for (int i = 0; i < MOTOR_SAYISI; i++) {
+		Motor_Sur(frame.motor_telemetry[i].motor_id,
+				frame.motor_telemetry[i].ticks);
+	}
+}
+
+static void send_frame(UART_HandleTypeDef *instance, uint8_t *buf, uint16_t len) {
+	HAL_UART_Transmit_IT(instance, buf, len);
+}
+
+void send_data_frame(tof_ctx_t *sensors) {
+	if (!uart_ready)
+		return;
+
+	uart_ready = false;
+
+	tx_frame_t frame = { 0 };
+	for (int i = 0; i < sensor_count_; i++) {
+		frame.tof_packet[i].sensor_id = sensors[i].settings.sensor_id;
+		frame.tof_packet[i].range = sensors[i].last_range;
+		frame.tof_packet[i].error = sensors[i].last_i2c_error;
+		frame.tof_packet[i].mode = sensors[i].settings.mode;
+		frame.tof_packet[i].sample_rate = sensors[i].settings.sample_rate;
+		frame.tof_packet[i].calibration = sensors[i].settings.calibration;
+	}
+
+	for (int i = 0; i < MOTOR_SAYISI; i++) {
+		frame.motor_packet[i].motor_id = motor_ids[i];
+		frame.motor_packet[i].ticks = Enkoder_RPMx100(motor_ids[i]);
+	}
+
+	frame.checksum = HAL_CRC_Calculate(&CRC_PORT, (uint32_t*) &frame,
+			(sizeof(frame) - sizeof(frame.checksum)) / sizeof(uint32_t));
+
+	cobsr_encode_result res = cobsr_encode(tx_buf, sizeof(tx_buf), &frame,
+			sizeof(frame));
+
+	if (res.status != COBSR_ENCODE_OK) {
+		uart_ready = true; // don't leave it stuck false on encode failure
+		return;
+	}
+
+	tx_buf[res.out_len] = 0x00;
+	send_frame(&VL53L1X_UART_PORT, tx_buf, res.out_len + 1);
+}
+
+void serial_init(tof_ctx_t *sensors, int sensor_count) {
+	sensors_ = sensors;
+	sensor_count_ = sensor_count;
+	HAL_UART_Receive_IT(&VL53L1X_UART_PORT, &rx_byte, 1);
+}
+
+void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart) {
+	if (huart != &VL53L1X_UART_PORT)
+		return;
+
+	if (rx_byte == 0x00) {                      // COBS-R delimiter
+		if (frame_len > 0) {
+			serial_parse_frame(frame_buf, frame_len);
+		}
+		frame_len = 0;
+	} else {
+		if (frame_len < RX_FRAME_MAX) {
+			frame_buf[frame_len++] = rx_byte;
+		} else {
+			frame_len = 0;                   // overflow — malformed, drop frame
+		}
+	}
+
+	HAL_UART_Receive_IT(&VL53L1X_UART_PORT, &rx_byte, 1); // re-arm immediately, still first priority
+}
+
+void HAL_UART_TxCpltCallback(UART_HandleTypeDef *huart) {
+	if (huart == &VL53L1X_UART_PORT) {
+		uart_ready = true;
+	}
+}

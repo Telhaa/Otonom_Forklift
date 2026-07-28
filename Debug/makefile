@@ -11,6 +11,9 @@ RM := rm -rf
 -include sources.mk
 -include USB_DEVICE/Target/subdir.mk
 -include USB_DEVICE/App/subdir.mk
+-include Tof_Firmware/vl53l1x/platform/subdir.mk
+-include Tof_Firmware/vl53l1x/core/subdir.mk
+-include Tof_Firmware/src/subdir.mk
 -include Middlewares/ST/STM32_USB_Device_Library/Core/Src/subdir.mk
 -include Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Src/subdir.mk
 -include Drivers/STM32F4xx_HAL_Driver/Src/subdir.mk
@@ -64,8 +67,8 @@ all: main-build
 main-build: test_1.elf secondary-outputs
 
 # Tool invocations
-test_1.elf test_1.map: $(OBJS) $(USER_OBJS) /home/talha/Documents/Stm32_folder/test_1/STM32F407VGTX_FLASH.ld makefile objects.list $(OPTIONAL_TOOL_DEPS)
-	arm-none-eabi-gcc -o "test_1.elf" @"objects.list" $(USER_OBJS) $(LIBS) -mcpu=cortex-m4 -T"/home/talha/Documents/Stm32_folder/test_1/STM32F407VGTX_FLASH.ld" --specs=nosys.specs -Wl,-Map="test_1.map" -Wl,--gc-sections -static --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+test_1.elf test_1.map: $(OBJS) $(USER_OBJS) /home/osama/embedded/Otonom_Forklift/STM32F407VGTX_FLASH.ld makefile objects.list $(OPTIONAL_TOOL_DEPS)
+	arm-none-eabi-gcc -o "test_1.elf" @"objects.list" $(USER_OBJS) $(LIBS) -mcpu=cortex-m4 -T"/home/osama/embedded/Otonom_Forklift/STM32F407VGTX_FLASH.ld" --specs=nosys.specs -Wl,-Map="test_1.map" -Wl,--gc-sections -static --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
 	@echo 'Finished building target: $@'
 	@echo ' '
 

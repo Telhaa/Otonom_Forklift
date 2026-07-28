@@ -3,4 +3,4 @@
 ../Core/Src/komut.c:31:6:Komut_BaytAl	24	static
 ../Core/Src/komut.c:47:16:sinirla	16	static
 ../Core/Src/komut.c:54:13:Komut_Isle	32	static
-../Core/Src/komut.c:99:6:Komut_Kontrol	8	static
+../Core/Src/komut.c:100:6:Komut_Kontrol	8	static

@@ -96,6 +96,7 @@ static void Komut_Isle(void)
   }
 }
 
+
 void Komut_Kontrol(void)
 {
   if (komut_hazir) {

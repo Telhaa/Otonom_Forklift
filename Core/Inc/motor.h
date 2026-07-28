@@ -9,7 +9,8 @@
  * MOT2: R = TIM1_CH3 (PE13, MOT2_R) , L = TIM1_CH4 (PE14, MOT2_L)
  * Her iki surucunun R_EN + L_EN -> 3.3V                              */
 
-typedef enum { MOT1 = 0, MOT2 = 1, MOTOR_SAYISI = 2 } MotorNo;
+typedef enum { MOT1 = 0, MOT2 = 1} MotorNo;
+#define MOTOR_SAYISI				2
 
 void Motor_Init(void);                    /* 4 PWM kanalini baslatir, durdurur   */
 void Motor_Sur(MotorNo m, int8_t yuzde);  /* -100..+100 tam sayi (SUR komutu)    */

@@ -27,6 +27,9 @@ Core/Startup \
 Drivers/STM32F4xx_HAL_Driver/Src \
 Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Src \
 Middlewares/ST/STM32_USB_Device_Library/Core/Src \
+Tof_Firmware/src \
+Tof_Firmware/vl53l1x/core \
+Tof_Firmware/vl53l1x/platform \
 USB_DEVICE/App \
 USB_DEVICE/Target \
 

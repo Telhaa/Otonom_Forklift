@@ -51,6 +51,9 @@ void Pid_Hedef(MotorNo m, float rpm)
 
 void Pid_Kazanc(float yeni_kp, float yeni_ki)
 {
+	if(yeni_kp == kp) return;
+	if(yeni_ki == ki) return;
+
   kp = yeni_kp;
   ki = yeni_ki;
   /* integral cikis biriminde tutuldugu icin sifirlamaya gerek yok:

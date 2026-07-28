@@ -1,0 +1,51 @@
+#ifndef SERIAL_H_
+#define SERIAL_H_
+#include "motor.h"
+#include "stdbool.h"
+#include "tof_types.h"
+
+typedef struct {
+	uint8_t motor_id;
+	uint8_t reserved[3];
+	int32_t ticks;
+} __attribute__((packed, aligned(4))) motor_packet_t;
+
+typedef struct {
+	uint8_t sensor_id;
+	uint8_t reserved[3];   // explicit padding, keeps layout word-aligned
+	uint16_t range;
+	uint16_t mode;
+	uint16_t calibration;
+	uint16_t sample_rate;
+	uint32_t error;
+} __attribute__((packed, aligned(4))) tof_packet_t;
+
+
+
+typedef struct {
+	uint8_t motor_id;
+	int32_t ticks;
+}motor_telemetry_t;
+
+typedef struct {
+	float kp;
+	float ki;
+}pid_settings_t;
+
+typedef struct {
+	tof_packet_t tof_packet[SENSOR_COUNT];
+	motor_packet_t motor_packet[MOTOR_SAYISI];
+	uint32_t checksum;
+} tx_frame_t;
+
+typedef struct {
+	tof_settings_t tof_settings;
+	motor_telemetry_t motor_telemetry[MOTOR_SAYISI];
+	pid_settings_t pid_settings;
+	uint32_t checksum;
+}rx_frame_t;
+
+
+void serial_init(tof_ctx_t *sensors, int sensor_count);
+void send_data_frame(tof_ctx_t *sensors);
+#endif // SERIAL_H_
