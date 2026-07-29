@@ -17,7 +17,7 @@
 
 #ifndef _CALIBRATION_H_
 #define _CALIBRATION_H_
-#include "helpers.h"
+#include <helpers.h>
 /**
  * @brief This function performs the offset calibration.\n
  * The function returns the offset value found and programs the offset compensation into the device.

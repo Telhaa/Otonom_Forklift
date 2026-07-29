@@ -1,15 +1,15 @@
+#include <helpers.h>
 #include "serial.h"
 #include "cobsr.h"
 
-#include "helpers.h"
 #include "motor.h"
 #include "tof_types.h"
 #include "enkoder.h"
 #include "pid.h"
-
+#include "debug_printer.h"
 extern UART_HandleTypeDef VL53L1X_UART_PORT;
 extern CRC_HandleTypeDef CRC_PORT;
-
+extern UART_HandleTypeDef DEBUG_UART_PORT;
 #define UART_TX_BUF_SIZE 256
 #define RX_FRAME_MAX     256
 
@@ -26,11 +26,20 @@ static int sensor_count_ = 0;
 static const uint8_t motor_ids[MOTOR_SAYISI] = { MOT1, MOT2 };
 
 static void serial_parse_frame(uint8_t *encoded, uint16_t encoded_len) {
+
+#ifdef DEBUG_PRINT
+	dbg_print("RX: encoded_len=%u\r\n", encoded_len);
+#endif
+
 	uint8_t decoded[sizeof(rx_frame_t) + 1];
 	cobsr_decode_result res = cobsr_decode(decoded, sizeof(decoded), encoded,
 			encoded_len);
 
 	if (res.out_len != sizeof(rx_frame_t)) {
+#ifdef DEBUG_PRINT
+		dbg_print("REJECT: decoded_len=%u expected=%u\r\n",
+				(unsigned)res.out_len, (unsigned)sizeof(rx_frame_t));
+#endif
 		return;                                // reject malformed/partial frame
 	}
 
@@ -42,24 +51,46 @@ static void serial_parse_frame(uint8_t *encoded, uint16_t encoded_len) {
 			(sizeof(frame) - sizeof(frame.checksum)) / sizeof(uint32_t));
 
 	if (frame.checksum != expected_checksum) {
+#ifdef DEBUG_PRINT
+		dbg_print("CRC FAIL: got=0x%08lX exp=0x%08lX\r\n",
+				(unsigned long)frame.checksum,
+				(unsigned long)expected_checksum);
+#endif
 		return;                                // corrupted frame, drop it
 	}
 
-	if (sensors_ != NULL) {
+#ifdef DEBUG_PRINT
+	dbg_print("FRAME OK: sensor_id=%u kp=%ld ki=%ld\r\n",
+			frame.tof_settings.sensor_id,
+			(long)frame.pid_settings.kp,
+			(long)frame.pid_settings.ki);
+#endif
+
 		for (int i = 0; i < sensor_count_; i++) {
-			if (sensors_[i].settings.sensor_id
-					== frame.tof_settings.sensor_id) {
+			if (sensors_[i].settings.sensor_id	== frame.tof_settings.sensor_id) {
+				if(!frame.tof_settings.has_changed) continue;
+
+
+				frame.tof_settings.sample_rate = 1000 / frame.tof_settings.sample_rate;
 				sensors_[i].settings = frame.tof_settings;
 				sensors_[i].pending_settings = true;
+#ifdef DEBUG_PRINT
+				dbg_print("SETTINGS UPDATE: idx=%d sensor_id=%u\r\n",
+						i, frame.tof_settings.sensor_id);
+#endif
 			}
 		}
-	}
 
 	Pid_Kazanc(frame.pid_settings.kp, frame.pid_settings.ki);
 
 	for (int i = 0; i < MOTOR_SAYISI; i++) {
 		Motor_Sur(frame.motor_telemetry[i].motor_id,
 				frame.motor_telemetry[i].ticks);
+#ifdef DEBUG_PRINT
+		dbg_print("MOTOR: id=%u ticks=%ld\r\n",
+				frame.motor_telemetry[i].motor_id,
+				(long)frame.motor_telemetry[i].ticks);
+#endif
 	}
 }
 
@@ -132,5 +163,9 @@ void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart) {
 void HAL_UART_TxCpltCallback(UART_HandleTypeDef *huart) {
 	if (huart == &VL53L1X_UART_PORT) {
 		uart_ready = true;
+	}
+
+	if(huart == &DEBUG_UART_PORT) {
+
 	}
 }

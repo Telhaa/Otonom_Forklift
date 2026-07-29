@@ -4,22 +4,20 @@
 #include "stdbool.h"
 #include "tof_types.h"
 
+#pragma pack(push, 1)
 typedef struct {
 	uint8_t motor_id;
-	uint8_t reserved[3];
 	int32_t ticks;
-} __attribute__((packed, aligned(4))) motor_packet_t;
+} __attribute__((packed)) motor_packet_t;
 
 typedef struct {
 	uint8_t sensor_id;
-	uint8_t reserved[3];   // explicit padding, keeps layout word-aligned
 	uint16_t range;
 	uint16_t mode;
-	uint16_t calibration;
+	int16_t calibration;
 	uint16_t sample_rate;
 	uint32_t error;
-} __attribute__((packed, aligned(4))) tof_packet_t;
-
+} __attribute__((packed)) tof_packet_t;
 
 
 typedef struct {
@@ -44,7 +42,7 @@ typedef struct {
 	pid_settings_t pid_settings;
 	uint32_t checksum;
 }rx_frame_t;
-
+#pragma pack(pop)
 
 void serial_init(tof_ctx_t *sensors, int sensor_count);
 void send_data_frame(tof_ctx_t *sensors);

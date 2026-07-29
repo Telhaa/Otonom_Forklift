@@ -1,8 +1,8 @@
 #ifndef TOF_TYPES_H
 #define TOF_TYPES_H
 
+#include <helpers.h>
 #include "vl53l1_platform.h"
-#include "helpers.h"
 
 
 #define SENSOR_COUNT		1
@@ -31,14 +31,16 @@ typedef enum {
 	TOF_DEINIT, TOF_INIT, TOF_IDLE, TOF_RANGING, TOF_RECOVERING, TOF_RECONFIGURE,
 } tof_state_t;
 
-
+#pragma pack(push, 1)
 typedef struct {
 	uint8_t sensor_id;
 	uint16_t mode;
-	uint16_t calibration;
+	int16_t calibration;
 	uint16_t sample_rate;
 	bool needs_calibration;
+	bool has_changed;
 }tof_settings_t;
+#pragma pack(pop)
 
 typedef struct {
 	uint16_t dev;

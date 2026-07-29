@@ -5,15 +5,16 @@
  *      Author: osama
  */
 
+#include <helpers.h>
 #include "tof_state.h"
 
-#include "helpers.h"
 #include "timer_debug.h"
+#include "debug_printer.h"
 #include "VL53L1X_api.h"
 #include "VL53L1X_calibration.h"
 #include "vl53l1_platform.h"
 
-#define CALIBRATED_OFFSET 			65515
+#define CALIBRATED_OFFSET 			16
 #define SHORT_DISTANCE_MODE			1
 #define TIMING_BUDGET				100
 #define INIT_SENSOR_I2C_SLAVE_ID 	0x52
@@ -55,7 +56,6 @@ static void tof_init(tof_ctx_t *sensor) {
 	VL53L1__Xshut(INIT_SENSOR_I2C_SLAVE_ID, GPIO_PIN_SET, sensor->xshut_port,
 			sensor->xshut_pin);
 
-	sensor->dev = sensor->dev;
 
 	VL53L1X_SetI2CAddress(INIT_SENSOR_I2C_SLAVE_ID, sensor->dev);
 
@@ -171,46 +171,129 @@ static void tof_reconfigure(tof_ctx_t *sensor) {
 
 	VL53L1X_GetOffset(sensor->dev, &calibration);
 	VL53L1X_GetTimingBudgetInMs(sensor->dev, &timing_budget);
+
 	VL53L1X_GetDistanceMode(sensor->dev, &mode);
 
+#ifdef DEBUG_PRINT
+	dbg_print("\n=== TOF RECONFIGURE ===\n");
+	dbg_print("Current timing budget : %u ms\n", timing_budget);
+	dbg_print("Requested timing      : %u ms\n",
+			sensor->settings.sample_rate);
+
+	dbg_print("Current mode          : %u\n", mode);
+	dbg_print("Requested mode        : %u\n",
+			sensor->settings.mode);
+
+	dbg_print("Current calibration   : %d\n", calibration);
+	dbg_print("Requested calibration : %d\n",
+			sensor->settings.calibration);
+
+	dbg_print("Needs calibration     : %u\n",
+			sensor->settings.needs_calibration);
+#endif
+
 	if (sensor->settings.sample_rate != timing_budget) {
-		VL53L1X_SetTimingBudgetInMs(sensor->dev, sensor->settings.sample_rate);
+#ifdef DEBUG_PRINT
+		dbg_print("Updating timing budget...\n");
+#endif
+		VL53L1X_SetTimingBudgetInMs(sensor->dev,
+				sensor->settings.sample_rate);
+
 		VL53L1X_SetInterMeasurementInMs(sensor->dev,
 				sensor->settings.sample_rate);
+
+#ifdef DEBUG_PRINT
+		dbg_print("Timing updated.\n");
+#endif
 	}
 
 	if (sensor->settings.mode != mode) {
-		VL53L1X_SetDistanceMode(sensor->dev, sensor->settings.mode);
+#ifdef DEBUG_PRINT
+		dbg_print("Changing distance mode %u -> %u\n",
+				mode,
+				sensor->settings.mode);
+#endif
+		VL53L1X_SetDistanceMode(sensor->dev,
+				sensor->settings.mode);
 	}
 
 	if (sensor->settings.calibration != calibration) {
+#ifdef DEBUG_PRINT
+		dbg_print("Calibration mismatch (%d != %d), reinitializing sensor.\n",
+				calibration,
+				sensor->settings.calibration);
+#endif
 		tof_deinit(sensor);
 		tof_init(sensor);
 		tof_idle(sensor);
+
+#ifdef DEBUG_PRINT
+		dbg_print("Sensor reinitialized.\n");
+#endif
 		return;
 	}
 
 	// PERFORM CALIBRATION
 	if (sensor->settings.needs_calibration) {
+#ifdef DEBUG_PRINT
+		dbg_print("Starting offset calibration...\n");
+#endif
+
 		int16_t new_calibration = 0;
-		VL53L1__Xshut(sensor->dev, GPIO_PIN_RESET, sensor->xshut_port,
+
+#ifdef DEBUG_PRINT
+		dbg_print("Driving XSHUT low.\n");
+#endif
+		VL53L1__Xshut(sensor->dev,
+				GPIO_PIN_RESET,
+				sensor->xshut_port,
 				sensor->xshut_pin);
+
 		HAL_Delay(TOF_XSHUT_LOW_MS);
 
-		VL53L1__Xshut(INIT_SENSOR_I2C_SLAVE_ID, GPIO_PIN_SET,
-				sensor->xshut_port, sensor->xshut_pin);
+#ifdef DEBUG_PRINT
+		dbg_print("Driving XSHUT high.\n");
+#endif
+		VL53L1__Xshut(INIT_SENSOR_I2C_SLAVE_ID,
+				GPIO_PIN_SET,
+				sensor->xshut_port,
+				sensor->xshut_pin);
+
+#ifdef DEBUG_PRINT
+		dbg_print("Initializing sensor...\n");
+#endif
 		VL53L1X_SensorInit(sensor->dev);
-		VL53L1X_CalibrateOffset(sensor->dev, CALIBRATION_TARGET_DISTANCE,
+
+#ifdef DEBUG_PRINT
+		dbg_print("Calibrating at target distance %d mm...\n",
+				CALIBRATION_TARGET_DISTANCE);
+#endif
+
+		VL53L1X_CalibrateOffset(sensor->dev,
+				CALIBRATION_TARGET_DISTANCE,
 				&new_calibration);
+
+#ifdef DEBUG_PRINT
+		dbg_print("Calibration complete. New offset = %d\n",
+				new_calibration);
+#endif
+
 		sensor->settings.calibration = new_calibration;
-		tof_deinit(sensor);
-		tof_init(sensor);
+
 		tof_idle(sensor);
+
+#ifdef DEBUG_PRINT
+		dbg_print("Sensor returned to idle state.\n");
+#endif
 	}
 
 	sensor->state = TOF_RANGING;
-}
 
+#ifdef DEBUG_PRINT
+	dbg_print("Sensor state -> TOF_RANGING\n");
+	dbg_print("==========================\n");
+#endif
+}
 /*
  * Guarantees only one sensor is live at the default 0x52 address
  * at a time, so SetI2CAddress can't collide across sensors.
