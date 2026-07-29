@@ -88,11 +88,12 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
   }
 }
 
-float Enkoder_RadS(MotorNo m)
+float Enkoder_TikS(MotorNo m)
 {
   if (m >= MOTOR_SAYISI) return 0.0f;
-  /* rad/s = omega(sayim/s) * 2*pi / CPR ; CPR reduktoru icerdigi icin teker mili hizi */
-  return enk[m].omega * 6.28318531f / (float)ENCODER_CPR;
+  /* PLL'in omega'si zaten tik/s cinsinden - hicbir cevrim gerekmez.
+     CPR reduktoru icerdigi icin bu dogrudan teker milinin hizidir.  */
+  return enk[m].omega;
 }
 
 int32_t Enkoder_Aci(MotorNo m)

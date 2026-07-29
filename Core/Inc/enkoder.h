@@ -28,7 +28,7 @@
 #define PLL_ZETA     1.0f
 
 void    Enkoder_Init(void);
-float   Enkoder_RadS(MotorNo m);       /* teker hizi (rad/s); eksi = geri */
+float   Enkoder_TikS(MotorNo m);       /* teker hizi (tik/s); eksi = geri */
 int32_t Enkoder_Aci(MotorNo m);        /* 0-359 derece                    */
 int32_t Enkoder_Tik(MotorNo m);        /* acilistan beri ham kumulatif tik
                                           (isaretli, hic kirpilmaz)       */

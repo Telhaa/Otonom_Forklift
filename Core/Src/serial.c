@@ -83,9 +83,10 @@ static void serial_parse_frame(uint8_t *encoded, uint16_t encoded_len) {
 
 	Pid_Kazanc(frame.pid_settings.kp, frame.pid_settings.ki);
 
+	/* Gelen alan bir HIZ HEDEFIDIR (tik/s), duty degil. Dizi sirasi motoru
+	   belirler: 0 = MOT1, 1 = MOT2. Sinir kontrolu Pid_Hedef'in icinde.   */
 	for (int i = 0; i < MOTOR_SAYISI; i++) {
-		Motor_Sur(frame.motor_telemetry[i].motor_id,
-				frame.motor_telemetry[i].ticks);
+		Pid_Hedef((MotorNo)i, (float)frame.motor_telemetry[i].ticks);
 #ifdef DEBUG_PRINT
 		dbg_print("MOTOR: id=%u ticks=%ld\r\n",
 				frame.motor_telemetry[i].motor_id,

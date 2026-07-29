@@ -149,6 +149,7 @@ int main(void)
 	   Pid_Tik cagirir -> PID, enkoderden ONCE hazir olmali. */
 	Motor_Init(); /* PWM baslar, motorlar DURUR - kontrol ASCII komutlarla (USB CDC) */
 	Pid_Init();
+	Pid_Aktif(1);
 	Enkoder_Init();
 //	Komut_Init();
 
