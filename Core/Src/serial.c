@@ -81,12 +81,21 @@ static void serial_parse_frame(uint8_t *encoded, uint16_t encoded_len) {
 			}
 		}
 
+	son_cerceve_ms = HAL_GetTick();
+	if (!pid_aktif && frame.motor_telemetry[0].ticks == 0 &&
+			frame.motor_telemetry[1].ticks == 0) {
+		Pid_Aktif(1);
+	}
+
 	Pid_Kazanc(frame.pid_settings.kp, frame.pid_settings.ki);
 
 	/* Gelen alan bir HIZ HEDEFIDIR (tik/s), duty degil. Dizi sirasi motoru
 	   belirler: 0 = MOT1, 1 = MOT2. Sinir kontrolu Pid_Hedef'in icinde.   */
+
 	for (int i = 0; i < MOTOR_SAYISI; i++) {
-		Pid_Hedef((MotorNo)i, (float)frame.motor_telemetry[i].ticks);
+		Pid_Hedef(frame.motor_telemetry[i].motor_id, (float)frame.motor_telemetry[i].ticks);
+
+
 #ifdef DEBUG_PRINT
 		dbg_print("MOTOR: id=%u ticks=%ld\r\n",
 				frame.motor_telemetry[i].motor_id,

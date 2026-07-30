@@ -1,5 +1,6 @@
 #include "pid.h"
 #include "enkoder.h"
+#include "main.h"       /* HAL_GetTick icin */
 
 #define PID_DT       0.001f    /* 1 kHz */
 #define DUTY_SINIR   100.0f
@@ -10,6 +11,8 @@
    buraya yazarsaniz PID dusuk hizda cok daha rahat eder (or. 6.0f).
    0 = kapali; once 0 ile ayarlayin, dusuk hiz sorunluysa acin.           */
 #define TABAN_DUTY   0.0f
+
+#define WATCHDOG_MS  300U       /* bu sure boyunca gecerli cerceve gelmezse dur */
 
 /* 6000 tik/s (60 RPM) hedefinde ayarlandi (Tem 2026): iki motor da +-50 tik/s
    icinde kararli durdu. Dusuk hizda (1500 tik/s) ayni kazanclarla titreme
@@ -28,7 +31,8 @@ static float ki = 0.023f;
 static float hedef[MOTOR_SAYISI];
 static float integral[MOTOR_SAYISI];    /* cikis (duty) biriminde */
 static float son_cikis[MOTOR_SAYISI];
-static volatile uint8_t pid_aktif = 0;
+volatile uint8_t  pid_aktif = 0;
+volatile uint32_t son_cerceve_ms = 0;   /* watchdog: son gecerli cerceve zamani */
 
 /* Bekleyen kazanc degisikligi. Pid_Kazanc UART kesmesinden cagrildigi icin
    kp/ki'ye ve integrale ORADA dokunulmaz; sadece istek birakilir, uygulamayi
@@ -49,6 +53,9 @@ void Pid_Aktif(uint8_t aktif)
       integral[m]  = 0.0f;
       son_cikis[m] = 0.0f;
     }
+    Motor_HepsiDur();
+  } else {
+    son_cerceve_ms = HAL_GetTick();
   }
   pid_aktif = aktif ? 1 : 0;
 }
@@ -110,6 +117,10 @@ void Pid_Tik(void)
     ki = bekleyen_ki;
     for (int m = 0; m < (int)MOTOR_SAYISI; m++) integral[m] = 0.0f;
     kazanc_bekliyor = 0;
+  }
+
+  if (pid_aktif && (HAL_GetTick() - son_cerceve_ms > WATCHDOG_MS)) {
+    Pid_Aktif(0);
   }
 
   if (!pid_aktif) return;

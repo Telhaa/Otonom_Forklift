@@ -28,4 +28,7 @@ void  Pid_Kazanc(float kp, float ki);      /* iki motora ortak; ISR-guvenli,
 void  Pid_Tik(void);                       /* 1 kHz - SADECE enkoder ISR cagirir */
 float Pid_SonCikis(MotorNo m);             /* son duty (telemetri/ayiklama icin) */
 
+extern volatile uint8_t  pid_aktif;
+extern volatile uint32_t son_cerceve_ms;   /* watchdog: son gecerli cerceve zamani */
+
 #endif /* PID_H */
