@@ -6,7 +6,7 @@
 #include <string.h>
 
 //#define TOF_TIMER_DEBUG
-//#define DEBUG_PRINT
+#define DEBUG_PRINT
 #define VL53L1X_UART_PORT	huart4
 #define CRC_PORT			hcrc
 #define VL53L1X_TIM_PORT	htim5

@@ -22,7 +22,7 @@
 
 void  Pid_Init(void);
 void  Pid_Aktif(uint8_t aktif);            /* 0'a cekince integraller sifirlanir */
-void  Pid_Hedef(MotorNo m, float tik_s);
+void  Pid_Hedef(MotorNo m, int32_t tik_s);
 void  Pid_Kazanc(float kp, float ki);      /* iki motora ortak; ISR-guvenli,
                                               degisiklik varsa integrali sifirlar */
 void  Pid_Tik(void);                       /* 1 kHz - SADECE enkoder ISR cagirir */

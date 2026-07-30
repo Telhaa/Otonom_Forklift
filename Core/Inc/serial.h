@@ -28,6 +28,7 @@ typedef struct {
 typedef struct {
 	float kp;
 	float ki;
+	bool has_changed;
 }pid_settings_t;
 
 typedef struct {

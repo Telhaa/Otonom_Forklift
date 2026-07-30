@@ -12,7 +12,7 @@
    0 = kapali; once 0 ile ayarlayin, dusuk hiz sorunluysa acin.           */
 #define TABAN_DUTY   0.0f
 
-#define WATCHDOG_MS  300U       /* bu sure boyunca gecerli cerceve gelmezse dur */
+#define WATCHDOG_MS  3000U       /* bu sure boyunca gecerli cerceve gelmezse dur */
 
 /* 6000 tik/s (60 RPM) hedefinde ayarlandi (Tem 2026): iki motor da +-50 tik/s
    icinde kararli durdu. Dusuk hizda (1500 tik/s) ayni kazanclarla titreme
@@ -60,12 +60,13 @@ void Pid_Aktif(uint8_t aktif)
   pid_aktif = aktif ? 1 : 0;
 }
 
-void Pid_Hedef(MotorNo m, float tik_s)
+void Pid_Hedef(MotorNo m, int32_t tik_s)
 {
   if (m >= MOTOR_SAYISI) return;
   if (tik_s >  TIKS_SINIR) tik_s =  TIKS_SINIR;
   if (tik_s < -TIKS_SINIR) tik_s = -TIKS_SINIR;
   hedef[m] = tik_s;
+
 }
 
 /* UART kesmesinden cagrilir (serial.c, her cerceve). Kendisi hicbir seyi

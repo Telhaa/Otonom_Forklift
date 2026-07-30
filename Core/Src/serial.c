@@ -81,11 +81,12 @@ static void serial_parse_frame(uint8_t *encoded, uint16_t encoded_len) {
 			}
 		}
 
-	son_cerceve_ms = HAL_GetTick();
 	if (!pid_aktif && frame.motor_telemetry[0].ticks == 0 &&
 			frame.motor_telemetry[1].ticks == 0) {
 		Pid_Aktif(1);
 	}
+
+
 
 	Pid_Kazanc(frame.pid_settings.kp, frame.pid_settings.ki);
 
@@ -93,7 +94,10 @@ static void serial_parse_frame(uint8_t *encoded, uint16_t encoded_len) {
 	   belirler: 0 = MOT1, 1 = MOT2. Sinir kontrolu Pid_Hedef'in icinde.   */
 
 	for (int i = 0; i < MOTOR_SAYISI; i++) {
-		Pid_Hedef(frame.motor_telemetry[i].motor_id, (float)frame.motor_telemetry[i].ticks);
+#ifdef DEBUG_PRINT
+		dbg_print("Driving motor with ticks: %d \n", frame.motor_telemetry[i].ticks);
+#endif
+		Pid_Hedef(frame.motor_telemetry[i].motor_id, frame.motor_telemetry[i].ticks);
 
 
 #ifdef DEBUG_PRINT
