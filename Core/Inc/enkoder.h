@@ -24,7 +24,7 @@
 
 /* --- PLL ayarlari --- */
 #define PLL_FS_HZ    1000.0f  /* TIM7 kesme frekansi (TIM7 ayariyla ayni olmali!) */
-#define PLL_BW_HZ    20.0f    /* kucult -> puruzsuz/yavas, buyut -> hizli/gurultulu */
+#define PLL_BW_HZ    10.0f    /* kucult -> puruzsuz/yavas, buyut -> hizli/gurultulu */
 #define PLL_ZETA     1.0f
 
 void    Enkoder_Init(void);

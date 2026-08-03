@@ -23,6 +23,8 @@ static uint8_t tx_buf[UART_TX_BUF_SIZE];
 static tof_ctx_t *sensors_ = NULL;
 static int sensor_count_ = 0;
 
+static volatile int32_t motor_debug_ticks = 0;
+
 static const uint8_t motor_ids[MOTOR_SAYISI] = { MOT1, MOT2 };
 
 static void serial_parse_frame(uint8_t *encoded, uint16_t encoded_len) {
@@ -88,7 +90,9 @@ static void serial_parse_frame(uint8_t *encoded, uint16_t encoded_len) {
 
 
 
-	Pid_Kazanc(frame.pid_settings.kp, frame.pid_settings.ki);
+	if (frame.pid_settings.has_changed) {
+		Pid_Kazanc(frame.pid_settings.kp, frame.pid_settings.ki);
+	}
 
 	/* Gelen alan bir HIZ HEDEFIDIR (tik/s), duty degil. Dizi sirasi motoru
 	   belirler: 0 = MOT1, 1 = MOT2. Sinir kontrolu Pid_Hedef'in icinde.   */
@@ -97,7 +101,9 @@ static void serial_parse_frame(uint8_t *encoded, uint16_t encoded_len) {
 #ifdef DEBUG_PRINT
 		dbg_print("Driving motor with ticks: %d \n", frame.motor_telemetry[i].ticks);
 #endif
-		Pid_Hedef(frame.motor_telemetry[i].motor_id, frame.motor_telemetry[i].ticks);
+		Pid_Hedef(frame.motor_telemetry[i].motor_id, frame.motor_telemetry[i].ticks); // ros'dan stm32'ye aldigimiz tik/s verisi
+
+
 
 
 #ifdef DEBUG_PRINT
@@ -106,6 +112,8 @@ static void serial_parse_frame(uint8_t *encoded, uint16_t encoded_len) {
 				(long)frame.motor_telemetry[i].ticks);
 #endif
 	}
+
+	motor_debug_ticks = frame.motor_telemetry[0].ticks;
 }
 
 static void send_frame(UART_HandleTypeDef *instance, uint8_t *buf, uint16_t len) {
@@ -128,9 +136,12 @@ void send_data_frame(tof_ctx_t *sensors) {
 		frame.tof_packet[i].calibration = sensors[i].settings.calibration;
 	}
 
-	for (int i = 0; i < MOTOR_SAYISI; i++) {
+
+
+	for (int i = 0; i < MOTOR_SAYISI; i++) {						// STM32'den ros'a gonderdigimiz tik verisi
 		frame.motor_packet[i].motor_id = motor_ids[i];
 		frame.motor_packet[i].ticks = Enkoder_Tik(motor_ids[i]);
+		frame.motor_packet[i].hiz = Enkoder_TikS(motor_ids[i]);
 	}
 
 	frame.checksum = HAL_CRC_Calculate(&CRC_PORT, (uint32_t*) &frame,
