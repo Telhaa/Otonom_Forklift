@@ -8,9 +8,6 @@
 typedef struct {
 	uint8_t motor_id;
 	int32_t ticks;
-	float hiz;      /* Enkoder_TikS() - PLL'in filtrelenmis tik/s cikisi,
-	                   PID'in gordugu ayni deger (ROS tarafindaki tik
-	                   farkindan turetilen kaba tahminden farkli) */
 } __attribute__((packed)) motor_packet_t;
 
 typedef struct {

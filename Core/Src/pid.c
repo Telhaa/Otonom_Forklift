@@ -3,7 +3,7 @@
 #include "main.h"       /* HAL_GetTick icin */
 
 #define PID_DT       0.001f    /* 1 kHz */
-#define DUTY_SINIR   200.0f
+#define DUTY_SINIR   300.0f
 #define TIKS_SINIR   25000.0f  /* 25000 tik/s = 250 RPM; motor etiketi 225 RPM,
                                   ustu fiziksel olarak anlamsiz (1 RPM = 100 tik/s) */
 
@@ -50,8 +50,8 @@ void Pid_Aktif(uint8_t aktif)
 void Pid_Hedef(MotorNo m, int32_t tik_s)
 {
   if (m >= MOTOR_SAYISI) return;
-//  if (tik_s >  TIKS_SINIR) tik_s =  TIKS_SINIR;
-//  if (tik_s < -TIKS_SINIR) tik_s = -TIKS_SINIR;
+  if (tik_s >  TIKS_SINIR) tik_s =  TIKS_SINIR;
+  if (tik_s < -TIKS_SINIR) tik_s = -TIKS_SINIR;
   hedef[m] = tik_s;
 
 }

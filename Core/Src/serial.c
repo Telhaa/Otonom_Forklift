@@ -23,8 +23,9 @@ static uint8_t tx_buf[UART_TX_BUF_SIZE];
 static tof_ctx_t *sensors_ = NULL;
 static int sensor_count_ = 0;
 
+#ifdef DEBUG_PRINT
 static volatile int32_t motor_debug_ticks = 0;
-
+#endif
 static const uint8_t motor_ids[MOTOR_SAYISI] = { MOT1, MOT2 };
 
 static void serial_parse_frame(uint8_t *encoded, uint16_t encoded_len) {
@@ -73,7 +74,7 @@ static void serial_parse_frame(uint8_t *encoded, uint16_t encoded_len) {
 				if(!frame.tof_settings.has_changed) continue;
 
 
-				frame.tof_settings.sample_rate = 1000 / frame.tof_settings.sample_rate;
+				frame.tof_settings.sample_rate = 1000 / frame.tof_settings.sample_rate; // convert hz to ms
 				sensors_[i].settings = frame.tof_settings;
 				sensors_[i].pending_settings = true;
 #ifdef DEBUG_PRINT
@@ -83,14 +84,9 @@ static void serial_parse_frame(uint8_t *encoded, uint16_t encoded_len) {
 			}
 		}
 
-	if (!pid_aktif && frame.motor_telemetry[0].ticks == 0 &&
-			frame.motor_telemetry[1].ticks == 0) {
-		Pid_Aktif(1);
-	}
-
-
-
 	if (frame.pid_settings.has_changed) {
+
+
 		Pid_Kazanc(frame.pid_settings.kp, frame.pid_settings.ki);
 	}
 
@@ -110,10 +106,10 @@ static void serial_parse_frame(uint8_t *encoded, uint16_t encoded_len) {
 		dbg_print("MOTOR: id=%u ticks=%ld\r\n",
 				frame.motor_telemetry[i].motor_id,
 				(long)frame.motor_telemetry[i].ticks);
+	motor_debug_ticks = frame.motor_telemetry[0].ticks;
 #endif
 	}
 
-	motor_debug_ticks = frame.motor_telemetry[0].ticks;
 }
 
 static void send_frame(UART_HandleTypeDef *instance, uint8_t *buf, uint16_t len) {
@@ -141,7 +137,7 @@ void send_data_frame(tof_ctx_t *sensors) {
 	for (int i = 0; i < MOTOR_SAYISI; i++) {						// STM32'den ros'a gonderdigimiz tik verisi
 		frame.motor_packet[i].motor_id = motor_ids[i];
 		frame.motor_packet[i].ticks = Enkoder_Tik(motor_ids[i]);
-		frame.motor_packet[i].hiz = Enkoder_TikS(motor_ids[i]);
+//		frame.motor_packet[i].hiz = Enkoder_TikS(motor_ids[i]);
 	}
 
 	frame.checksum = HAL_CRC_Calculate(&CRC_PORT, (uint32_t*) &frame,
