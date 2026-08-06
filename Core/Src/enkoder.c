@@ -1,6 +1,7 @@
 #include "enkoder.h"
 #include "pid.h"
 #include "stm32f4xx_hal.h"
+#include "linear_motor.h"
 
 extern TIM_HandleTypeDef htim3;   /* MOT1 encoder sayaci  */
 extern TIM_HandleTypeDef htim4;   /* MOT2 encoder sayaci  */
@@ -85,6 +86,11 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
     }
 
     Pid_Tik();   /* hiz olcumu tazelendi -> kontrolcu ayni tikta kossun */
+
+
+    if(htim->Instance == TIM6) {
+    	LM_Update();
+    }
   }
 }
 

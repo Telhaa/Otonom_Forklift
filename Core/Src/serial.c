@@ -7,6 +7,7 @@
 #include "enkoder.h"
 #include "pid.h"
 #include "debug_printer.h"
+#include "linear_motor.h"
 extern UART_HandleTypeDef VL53L1X_UART_PORT;
 extern CRC_HandleTypeDef CRC_PORT;
 extern UART_HandleTypeDef DEBUG_UART_PORT;
@@ -100,8 +101,6 @@ static void serial_parse_frame(uint8_t *encoded, uint16_t encoded_len) {
 		Pid_Hedef(frame.motor_telemetry[i].motor_id, frame.motor_telemetry[i].ticks); // ros'dan stm32'ye aldigimiz tik/s verisi
 
 
-
-
 #ifdef DEBUG_PRINT
 		dbg_print("MOTOR: id=%u ticks=%ld\r\n",
 				frame.motor_telemetry[i].motor_id,
@@ -109,6 +108,11 @@ static void serial_parse_frame(uint8_t *encoded, uint16_t encoded_len) {
 	motor_debug_ticks = frame.motor_telemetry[0].ticks;
 #endif
 	}
+
+#ifdef DEBUG_PRINT
+	dbg_print("setting a goal for linear motor %d", frame.linear_motor_telemetry.ticks);
+#endif
+//	LM_SetGoal(frame.linear_motor_telemetry.ticks);
 
 }
 
@@ -134,11 +138,12 @@ void send_data_frame(tof_ctx_t *sensors) {
 
 
 
-	for (int i = 0; i < MOTOR_SAYISI; i++) {						// STM32'den ros'a gonderdigimiz tik verisi
+	for (int i = 0; i < MOTOR_SAYISI; i++) {
 		frame.motor_packet[i].motor_id = motor_ids[i];
 		frame.motor_packet[i].ticks = Enkoder_Tik(motor_ids[i]);
-//		frame.motor_packet[i].hiz = Enkoder_TikS(motor_ids[i]);
 	}
+
+//	frame.linear_motor_packet_t.ticks = LM_GetTicks();
 
 	frame.checksum = HAL_CRC_Calculate(&CRC_PORT, (uint32_t*) &frame,
 			(sizeof(frame) - sizeof(frame.checksum)) / sizeof(uint32_t));

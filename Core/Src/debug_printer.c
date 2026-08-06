@@ -7,7 +7,6 @@
 
 
 #include "helpers.h"
-#define DEBUG_PRINT
 
 #ifdef DEBUG_PRINT
 #include "stdio.h"
