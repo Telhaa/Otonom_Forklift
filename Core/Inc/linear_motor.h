@@ -13,8 +13,9 @@
 
 #define LINEAR_MOTOR_ENC_TIM		htim5
 #define LINEAR_MOTOR_TIM			htim2
-#define LINEAR_MOTOR_R_CH			TIM_CHANNEL_3
-#define LINEAR_MOTOR_L_CH			TIM_CHANNEL_4
+#define LINEAR_MOTOR_IT_TIM			htim6
+#define LINEAR_MOTOR_R_CH			TIM_CHANNEL_1
+#define LINEAR_MOTOR_L_CH			TIM_CHANNEL_2
 
 
 typedef enum {
@@ -28,4 +29,5 @@ int32_t LM_GetTicks(void);
 void LM_Update();
 void LM_Stop();
 void LM_SetGoal(int32_t delta_ticks);
+void LM_CalSample(void);
 #endif /* INC_LINEAR_MOTOR_H_ */

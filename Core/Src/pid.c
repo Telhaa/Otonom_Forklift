@@ -85,10 +85,7 @@ void Pid_Tik(void)
     kazanc_bekliyor = 0;
   }
 
-//  if (pid_aktif && (HAL_GetTick() - son_cerceve_ms > WATCHDOG_MS)) {
-//    Pid_Aktif(0);
-//  }
-//
+
   if (!pid_aktif) return;
 
   for (int m = 0; m < (int)MOTOR_SAYISI; m++)

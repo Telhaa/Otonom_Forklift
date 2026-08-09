@@ -19,7 +19,7 @@
 
 /* Isaret duzeltme: Motor_Sur(m, +30) ile donerken hizi eksi cikan motorun
    carpanini -1 yapin (A/B rolleri fiziksel olarak ters demektir) */
-#define ENK1_YON   (+1)
+#define ENK1_YON   (-1)
 #define ENK2_YON   (-1)
 
 /* --- PLL ayarlari --- */

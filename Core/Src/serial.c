@@ -26,6 +26,7 @@ static int sensor_count_ = 0;
 
 #ifdef DEBUG_PRINT
 static volatile int32_t motor_debug_ticks = 0;
+static volatile int32_t linear_dbg_ticks = 0;
 #endif
 static const uint8_t motor_ids[MOTOR_SAYISI] = { MOT1, MOT2 };
 
@@ -111,8 +112,9 @@ static void serial_parse_frame(uint8_t *encoded, uint16_t encoded_len) {
 
 #ifdef DEBUG_PRINT
 	dbg_print("setting a goal for linear motor %d", frame.linear_motor_telemetry.ticks);
+	linear_dbg_ticks = frame.linear_motor_telemetry.ticks;
 #endif
-//	LM_SetGoal(frame.linear_motor_telemetry.ticks);
+	LM_SetGoal(frame.linear_motor_telemetry.ticks);
 
 }
 
@@ -143,7 +145,7 @@ void send_data_frame(tof_ctx_t *sensors) {
 		frame.motor_packet[i].ticks = Enkoder_Tik(motor_ids[i]);
 	}
 
-//	frame.linear_motor_packet_t.ticks = LM_GetTicks();
+	frame.linear_motor_packet_t.ticks = LM_GetTicks();
 
 	frame.checksum = HAL_CRC_Calculate(&CRC_PORT, (uint32_t*) &frame,
 			(sizeof(frame) - sizeof(frame.checksum)) / sizeof(uint32_t));

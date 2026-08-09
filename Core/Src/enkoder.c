@@ -88,10 +88,11 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
     Pid_Tik();   /* hiz olcumu tazelendi -> kontrolcu ayni tikta kossun */
 
 
-    if(htim->Instance == TIM6) {
+  }
+
+  if(htim->Instance == TIM6) {
     	LM_Update();
     }
-  }
 }
 
 float Enkoder_TikS(MotorNo m)
