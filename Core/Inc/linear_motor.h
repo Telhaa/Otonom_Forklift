@@ -28,6 +28,7 @@ void LM_Drive(linear_direction_t dir);
 int32_t LM_GetTicks(void);
 void LM_Update();
 void LM_Stop();
-void LM_SetGoal(int32_t delta_ticks);
+void LM_SetGoal(int32_t req_ticks);
 void LM_CalSample(void);
+uint8_t LM_IsDriving(void);
 #endif /* INC_LINEAR_MOTOR_H_ */

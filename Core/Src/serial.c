@@ -24,6 +24,10 @@ static uint8_t tx_buf[UART_TX_BUF_SIZE];
 static tof_ctx_t *sensors_ = NULL;
 static int sensor_count_ = 0;
 
+static uint32_t buzzer_last_toggle = 0;
+static uint8_t buzzer_state = 0;
+#define BUZZER_TOGGLE_MS 500
+
 #ifdef DEBUG_PRINT
 static volatile int32_t motor_debug_ticks = 0;
 static volatile int32_t linear_dbg_ticks = 0;
@@ -52,7 +56,7 @@ static void serial_parse_frame(uint8_t *encoded, uint16_t encoded_len) {
 	memcpy(&frame, decoded, sizeof(frame));
 
 	uint32_t expected_checksum = HAL_CRC_Calculate(&CRC_PORT,
-			(uint32_t *)&frame,
+			(uint32_t*) &frame,
 			(sizeof(frame) - sizeof(frame.checksum)) / sizeof(uint32_t));
 
 	if (frame.checksum != expected_checksum) {
@@ -71,36 +75,36 @@ static void serial_parse_frame(uint8_t *encoded, uint16_t encoded_len) {
 			(long)frame.pid_settings.ki);
 #endif
 
-		for (int i = 0; i < sensor_count_; i++) {
-			if (sensors_[i].settings.sensor_id	== frame.tof_settings.sensor_id) {
-				if(!frame.tof_settings.has_changed) continue;
+	for (int i = 0; i < sensor_count_; i++) {
+		if (sensors_[i].settings.sensor_id == frame.tof_settings.sensor_id) {
+			if (!frame.tof_settings.has_changed)
+				continue;
 
-
-				frame.tof_settings.sample_rate = 1000 / frame.tof_settings.sample_rate; // convert hz to ms
-				sensors_[i].settings = frame.tof_settings;
-				sensors_[i].pending_settings = true;
+			frame.tof_settings.sample_rate = 1000
+					/ frame.tof_settings.sample_rate; // convert hz to ms
+			sensors_[i].settings = frame.tof_settings;
+			sensors_[i].pending_settings = true;
 #ifdef DEBUG_PRINT
 				dbg_print("SETTINGS UPDATE: idx=%d sensor_id=%u\r\n",
 						i, frame.tof_settings.sensor_id);
 #endif
-			}
 		}
+	}
 
 	if (frame.pid_settings.has_changed) {
-
 
 		Pid_Kazanc(frame.pid_settings.kp, frame.pid_settings.ki);
 	}
 
 	/* Gelen alan bir HIZ HEDEFIDIR (tik/s), duty degil. Dizi sirasi motoru
-	   belirler: 0 = MOT1, 1 = MOT2. Sinir kontrolu Pid_Hedef'in icinde.   */
+	 belirler: 0 = MOT1, 1 = MOT2. Sinir kontrolu Pid_Hedef'in icinde.   */
 
 	for (int i = 0; i < MOTOR_SAYISI; i++) {
 #ifdef DEBUG_PRINT
 		dbg_print("Driving motor with ticks: %d \n", frame.motor_telemetry[i].ticks);
 #endif
-		Pid_Hedef(frame.motor_telemetry[i].motor_id, frame.motor_telemetry[i].ticks); // ros'dan stm32'ye aldigimiz tik/s verisi
-
+		Pid_Hedef(frame.motor_telemetry[i].motor_id,
+				frame.motor_telemetry[i].ticks); // ros'dan stm32'ye aldigimiz tik/s verisi
 
 #ifdef DEBUG_PRINT
 		dbg_print("MOTOR: id=%u ticks=%ld\r\n",
@@ -110,10 +114,25 @@ static void serial_parse_frame(uint8_t *encoded, uint16_t encoded_len) {
 #endif
 	}
 
+	if ((frame.motor_telemetry[0].ticks < 0 && frame.motor_telemetry[1].ticks < 0) || (LM_IsDriving() == 1)) {
+	    uint32_t now = HAL_GetTick();
+	    if (now - buzzer_last_toggle >= BUZZER_TOGGLE_MS) {
+	        buzzer_last_toggle = now;
+	        buzzer_state = !buzzer_state;
+	        HAL_GPIO_WritePin(BUZZER_PIN_GPIO_Port, BUZZER_PIN_Pin,
+	                           buzzer_state ? GPIO_PIN_SET : GPIO_PIN_RESET);
+	    }
+	} else {
+	    HAL_GPIO_WritePin(BUZZER_PIN_GPIO_Port, BUZZER_PIN_Pin, GPIO_PIN_RESET);
+	    buzzer_state = 0;
+	    buzzer_last_toggle = HAL_GetTick();
+	}
 #ifdef DEBUG_PRINT
 	dbg_print("setting a goal for linear motor %d", frame.linear_motor_telemetry.ticks);
 	linear_dbg_ticks = frame.linear_motor_telemetry.ticks;
 #endif
+
+
 	LM_SetGoal(frame.linear_motor_telemetry.ticks);
 
 }
@@ -137,8 +156,6 @@ void send_data_frame(tof_ctx_t *sensors) {
 		frame.tof_packet[i].sample_rate = sensors[i].settings.sample_rate;
 		frame.tof_packet[i].calibration = sensors[i].settings.calibration;
 	}
-
-
 
 	for (int i = 0; i < MOTOR_SAYISI; i++) {
 		frame.motor_packet[i].motor_id = motor_ids[i];
@@ -193,7 +210,7 @@ void HAL_UART_TxCpltCallback(UART_HandleTypeDef *huart) {
 		uart_ready = true;
 	}
 
-	if(huart == &DEBUG_UART_PORT) {
+	if (huart == &DEBUG_UART_PORT) {
 
 	}
 }

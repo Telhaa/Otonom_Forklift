@@ -103,6 +103,8 @@ void Error_Handler(void);
 #define IMU_MISO_GPIO_Port GPIOB
 #define IMU_MOSI_Pin GPIO_PIN_15
 #define IMU_MOSI_GPIO_Port GPIOB
+#define BUZZER_PIN_Pin GPIO_PIN_7
+#define BUZZER_PIN_GPIO_Port GPIOC
 #define PUS_DRDY_Pin GPIO_PIN_8
 #define PUS_DRDY_GPIO_Port GPIOC
 #define I2C3_SDA_Pin GPIO_PIN_9

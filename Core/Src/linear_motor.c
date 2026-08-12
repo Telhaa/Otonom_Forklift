@@ -6,7 +6,7 @@
  */
 
 #include "linear_motor.h"
-
+#include "stdlib.h"
 extern TIM_HandleTypeDef LINEAR_MOTOR_ENC_TIM;
 extern TIM_HandleTypeDef LINEAR_MOTOR_TIM;
 extern TIM_HandleTypeDef LINEAR_MOTOR_IT_TIM;
@@ -18,11 +18,12 @@ static linear_direction_t direction;
 static uint8_t is_moving = 0;
 static int32_t debug_error = 0;
 static int32_t dbg_goal_ticks = 0;
+static int32_t last_req_ticks = 0;
+static uint8_t has_goal = 0;
 
 #define LINEAR_MOTOR_PWM 80.0f
-#define LINEAR_MOTOR_MAX_TICKS 	24000
-
-static volatile int8_t is_driving = 0;
+#define LINEAR_MOTOR_MAX_TICKS 	22500
+#define LM_DEADBAND_TICKS 15
 
 void LM_Init() {
 
@@ -42,53 +43,37 @@ void LM_CalSample(void) {
 	accum_ticks += delta16;
 }
 
-void LM_SetGoal(int32_t abs_ticks) {
-	int32_t clamped_target = abs_ticks;
-	if (clamped_target > LINEAR_MOTOR_MAX_TICKS)
-		clamped_target = LINEAR_MOTOR_MAX_TICKS;
-	else if (clamped_target < -LINEAR_MOTOR_MAX_TICKS)
-		clamped_target = -LINEAR_MOTOR_MAX_TICKS;
 
-	if (is_moving && clamped_target == goal_ticks) {
-		return;
-	}
+void LM_SetGoal(int32_t req_ticks) {
+    if (req_ticks < 0) req_ticks = 0;
+    if (req_ticks > LINEAR_MOTOR_MAX_TICKS) req_ticks = LINEAR_MOTOR_MAX_TICKS;
 
-	goal_ticks = clamped_target;
-	dbg_goal_ticks = goal_ticks;
-
-	int32_t delta = goal_ticks - accum_ticks;
-	if (delta == 0) {
-		is_moving = 0;
-		LM_Stop();
-		return;
-	}
-
-	direction = (delta > 0) ? FORWARD : BACKWARD;
-	is_moving = 1;
-
-	LM_Drive(direction);
+    goal_ticks = req_ticks;
+    last_req_ticks = req_ticks;
+    has_goal = 1;
+    is_moving = 1;
 }
 
 void LM_Update() {
-	if (!is_moving) {
-		return;
-	}
+    if (!is_moving) return;
 
-	LM_CalSample();
+    LM_CalSample();
 
-	int32_t error = goal_ticks - accum_ticks;
-	debug_error = error;
-	if ((direction == FORWARD && error <= 0)
-			|| (direction == BACKWARD && error >= 0)) {
-		LM_Stop();
-		is_moving = 0;
-	}
+    int32_t error = goal_ticks - accum_ticks;
+    debug_error = error;
+
+    if (abs(error) <= LM_DEADBAND_TICKS) {
+        LM_Stop();
+        is_moving = 0;
+        return;
+    }
+
+    direction = (error > 0) ? FORWARD : BACKWARD;
+    LM_Drive(direction);
 }
 
 void LM_Drive(linear_direction_t dir) {
 	float d = (dir == FORWARD) ? LINEAR_MOTOR_PWM : -LINEAR_MOTOR_PWM;
-
-	is_driving = 1;
 
 	uint32_t arr = __HAL_TIM_GET_AUTORELOAD(&LINEAR_MOTOR_TIM);
 	float mag = (d < 0.0f) ? -d : d;
@@ -112,3 +97,6 @@ int32_t LM_GetTicks(void) {
 	return accum_ticks;
 }
 
+uint8_t LM_IsDriving(void) {
+	return is_moving;
+}
