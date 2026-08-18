@@ -8,6 +8,7 @@
 typedef struct {
 	uint8_t motor_id;
 	int32_t ticks;
+	float omega;
 } __attribute__((packed)) motor_packet_t;
 
 typedef struct {

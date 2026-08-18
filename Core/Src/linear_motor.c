@@ -17,7 +17,6 @@ static int32_t goal_ticks = 0;
 static linear_direction_t direction;
 static uint8_t is_moving = 0;
 static int32_t debug_error = 0;
-static int32_t dbg_goal_ticks = 0;
 static int32_t last_req_ticks = 0;
 static uint8_t has_goal = 0;
 

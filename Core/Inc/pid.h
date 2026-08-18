@@ -23,12 +23,19 @@
 void  Pid_Init(void);
 void  Pid_Aktif(uint8_t aktif);            /* 0'a cekince integraller sifirlanir */
 void  Pid_Hedef(MotorNo m, int32_t tik_s);
-void  Pid_Kazanc(float kp, float ki);      /* iki motora ortak; ISR-guvenli,
+void  Pid_Kazanc( float kp, float ki);      /* iki motora ortak; ISR-guvenli,
                                               degisiklik varsa integrali sifirlar */
 void  Pid_Tik(void);                       /* 1 kHz - SADECE enkoder ISR cagirir */
 float Pid_SonCikis(MotorNo m);             /* son duty (telemetri/ayiklama icin) */
 
 extern volatile uint8_t  pid_aktif;
 extern volatile uint32_t son_cerceve_ms;   /* watchdog: son gecerli cerceve zamani */
+
+
+typedef struct {
+	float kp;
+	float ki;
+	uint8_t motor_id;
+}motor_pi;
 
 #endif /* PID_H */

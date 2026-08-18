@@ -79,6 +79,9 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
       e->omega += pll_ki * hata * dt;
       e->theta += (e->omega + pll_kp * hata) * dt;
 
+
+
+
       /* Rebase SADECE PLL'in ic kopyasina uygulanir (float hassasiyeti icin);
          pos_ham dokunulmadan buyur ki ROS kesintisiz kumulatif tik gorsun. */
       if (e->pos_total >  pos_rebase) { e->pos_total -= pos_rebase; e->theta -= (float)pos_rebase; }

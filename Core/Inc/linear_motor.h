@@ -23,11 +23,21 @@ typedef enum {
 	BACKWARD = -1
 }linear_direction_t;
 
-void LM_Init();
+
+typedef struct {
+    float Kp;
+    float Ki;
+    float Ts;           // loop period in seconds
+    float integral;
+    float out_min;
+    float out_max;
+} PI_Controller;
+
+void LM_Init(void);
 void LM_Drive(linear_direction_t dir);
 int32_t LM_GetTicks(void);
-void LM_Update();
-void LM_Stop();
+void LM_Update(void);
+void LM_Stop(void);
 void LM_SetGoal(int32_t req_ticks);
 void LM_CalSample(void);
 uint8_t LM_IsDriving(void);
