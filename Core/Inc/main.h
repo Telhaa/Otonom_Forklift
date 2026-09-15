@@ -81,10 +81,11 @@ void Error_Handler(void);
 #define SPI1_MISO_GPIO_Port GPIOA
 #define BOOT1_Pin GPIO_PIN_2
 #define BOOT1_GPIO_Port GPIOB
-#define LOAD_CELL_CLK_Pin GPIO_PIN_7
-#define LOAD_CELL_CLK_GPIO_Port GPIOE
-#define LOAD_CELL_ENC_DT_Pin GPIO_PIN_8
+#define LOAD_CELL_ENC_DT_Pin GPIO_PIN_7
 #define LOAD_CELL_ENC_DT_GPIO_Port GPIOE
+#define LOAD_CELL_ENC_DT_EXTI_IRQn EXTI9_5_IRQn
+#define LOAD_CELL_CLK_Pin GPIO_PIN_8
+#define LOAD_CELL_CLK_GPIO_Port GPIOE
 #define MOT1_R_Pin GPIO_PIN_9
 #define MOT1_R_GPIO_Port GPIOE
 #define MOT1_L_Pin GPIO_PIN_11

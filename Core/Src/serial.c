@@ -8,6 +8,9 @@
 #include "motor.h"
 #include "pid.h"
 #include "tof_types.h"
+#include "hx711.h"
+#include "led.h"
+
 extern UART_HandleTypeDef VL53L1X_UART_PORT;
 extern CRC_HandleTypeDef CRC_PORT;
 extern UART_HandleTypeDef DEBUG_UART_PORT;
@@ -95,6 +98,7 @@ static void serial_parse_frame(uint8_t *encoded, uint16_t encoded_len) {
   }
 
   LM_SetGoal(frame.linear_motor_telemetry.ticks);
+  update_state(frame.mission_state);
 }
 
 static void send_frame(UART_HandleTypeDef *instance, uint8_t *buf,
@@ -124,7 +128,9 @@ void send_data_frame(tof_ctx_t *sensors) {
     frame.motor_packet[i].omega = Enkoder_TikS(motor_ids[i]);
   }
 
-  frame.linear_motor_packet_t.ticks = LM_GetTicks();
+  frame.linear_motor_packet.ticks = LM_GetTicks();
+
+  frame.load_cell_packet.weight_mg = HX711_GetWeight();
 
   frame.checksum = HAL_CRC_Calculate(&CRC_PORT, (uint32_t *)&frame,
                                      (sizeof(frame) - sizeof(frame.checksum)) /

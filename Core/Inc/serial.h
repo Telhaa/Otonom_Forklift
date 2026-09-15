@@ -25,6 +25,10 @@ typedef struct {
 } __attribute__((packed)) tof_packet_t;
 
 typedef struct {
+	int32_t weight_mg;
+} __attribute__((packed)) load_cell_packet_t;
+
+typedef struct {
   float kp;
   float ki;
   bool has_changed;
@@ -33,7 +37,8 @@ typedef struct {
 typedef struct {
   tof_packet_t tof_packet[SENSOR_COUNT];
   motor_packet_t motor_packet[MOTOR_SAYISI];
-  linear_motor_packet_t linear_motor_packet_t;
+  linear_motor_packet_t linear_motor_packet;
+  load_cell_packet_t load_cell_packet;
   uint32_t checksum;
 } tx_frame_t;
 
@@ -42,6 +47,7 @@ typedef struct {
   motor_packet_t motor_telemetry[MOTOR_SAYISI];
   linear_motor_packet_t linear_motor_telemetry;
   pid_settings_t pid_settings;
+  uint8_t mission_state;
   uint32_t checksum;
 } rx_frame_t;
 #pragma pack(pop)
